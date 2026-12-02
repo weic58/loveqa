@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>給你的真心話</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Serif TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+            serif: ['"Noto Serif TC"', 'serif'],
+          },
+          colors: {
+            cream: '#FAF8F5',
+            warmgray: '#F2EFE9',
+            ink: '#2C2A29',
+            muted: '#7A7571',
+            blush: '#E89B93',
+            blushDark: '#D67D74',
+            sage: '#8FA89B',
+          },
+          animation: {
+            'soft-pop': 'softPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)',
+            'fade-in-up': 'fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+            'float-slow': 'floatSlow 5s ease-in-out infinite',
+          },
+          keyframes: {
+            softPop: {
+              '0%': { transform: 'scale(0.92)' },
+              '55%': { transform: 'scale(1.06)' },
+              '100%': { transform: 'scale(1)' },
+            },
+            fadeInUp: {
+              '0%': { opacity: '0', transform: 'translateY(16px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #FAF8F5;
+      color: #2C2A29;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 簡約預設背景樣式 */
+    .bg-preset-cream {
+      background-color: #FAF8F5;
+    }
+    .bg-preset-blush-mist {
+      background: linear-gradient(145deg, #FDF8F6 0%, #F7E8E4 55%, #F2DDD7 100%);
+    }
+    .bg-preset-warm-sand {
+      background: linear-gradient(160deg, #F8F5F0 0%, #EDE6DC 100%);
+    }
+    .bg-preset-sage-mist {
+      background: linear-gradient(145deg, #F6F8F6 0%, #E6EDE8 100%);
+    }
+    .bg-preset-minimal-dots {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#D8D1C7 1.15px, transparent 1.15px);
+      background-size: 24px 24px;
+    }
+    .bg-preset-minimal-grid {
+      background-color: #FAF8F5;
+      background-image:
+        linear-gradient(to right, rgba(214, 207, 197, 0.32) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 207, 197, 0.32) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .bg-preset-minimal-lines {
+      background-color: #F9F7F4;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        transparent,
+        transparent 18px,
+        rgba(218, 210, 200, 0.28) 18px,
+        rgba(218, 210, 200, 0.28) 19px
+      );
+    }
+
+    /* 滑動卡片陰影與毛玻璃 */
+    .swipe-card {
+      box-shadow: 0 18px 42px -12px rgba(44, 42, 41, 0.12), 0 4px 12px -2px rgba(44, 42, 41, 0.05);
+      touch-action: none;
+      will-change: transform;
+    }
+
+    /* 逃跑按鈕平滑過渡 */
+    #btn-q2-no {
+      transition: left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  transform 0.2s ease,
+                  background-color 0.2s ease;
+    }
+
+    /* 貼圖拖曳框在編輯模式下的樣式 */
+    .sticker-editable {
+      outline: 1.5px dashed #D67D74;
+      background: rgba(255, 255, 255, 0.22);
+      cursor: grab;
+      touch-action: none;
+    }
+    .sticker-editable:active {
+      cursor: grabbing;
+    }
+
+    /* 隱藏捲軸但可捲動（用於後台抽屜） */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #D8D1C7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ==================== 動態背景層 ==================== -->
+  <div id="stage-bg" class="fixed inset-0 z-0 bg-preset-cream bg-cover bg-center transition-all duration-700"></div>
+  <!-- 若使用者上傳自訂背景圖，加上一層極淡柔霧遮罩確保文字清晰可讀 -->
+  <div id="stage-bg-overlay" class="fixed inset-0 z-0 bg-white/35 backdrop-blur-[1px] hidden pointer-events-none transition-opacity duration-500"></div>
+
+  <!-- ==================== 貼圖展示 / 編輯圖層 ==================== -->
+  <div id="sticker-layer" class="fixed inset-0 z-10 pointer-events-none overflow-hidden"></div>
+
+  <!-- ==================== 粒子爆開特效畫布 ==================== -->
+  <canvas id="fx-canvas" class="fixed inset-0 z-40 pointer-events-none"></canvas>
+
+  <!-- ==================== 頂部極簡導覽列 ==================== -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-6 pointer-events-none">
+    <!-- 左側題目進度極簡指示點 -->
+    <div class="flex items-center gap-2 pointer-events-auto bg-white/70 backdrop-blur-md px-3.5 py-2 rounded-full border border-stone-200/70 shadow-sm">
+      <span id="dot-step-1" class="w-2 h-2 rounded-full bg-stone-800 transition-all duration-300"></span>
+      <span id="dot-step-2" class="w-2 h-2 rounded-full bg-stone-300 transition-all duration-300"></span>
+      <span id="dot-step-3" class="w-2 h-2 rounded-full bg-stone-300 transition-all duration-300"></span>
+    </div>
+
+    <!-- 右側功能按鈕（編輯模式完成鈕 + 後台鎖頭鈕） -->
+    <div class="flex items-center gap-2.5 pointer-events-auto">
+      <!-- 貼圖位置編輯完成快捷鈕（僅在從後台開啟「拖曳調整貼圖」時顯示） -->
+      <button id="btn-finish-sticker-edit" onclick="exitStickerPlacementMode()"
+        class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full bg-stone-800 text-white text-xs font-medium shadow-md hover:bg-stone-700 active:scale-95 transition">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>完成擺放</span>
+      </button>
+
+      <!-- 後台管理入口（極簡手繪鎖頭 / 齒輪 SVG） -->
+      <button id="btn-open-admin" onclick="openAdminGate()" aria-label="後台設定"
+        class="w-10 h-10 rounded-full bg-white/75 backdrop-blur-md border border-stone-200/80 flex items-center justify-center text-stone-600 hover:text-stone-900 hover:bg-white shadow-sm active:scale-95 transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="3" ry="3"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          <circle cx="12" cy="16.5" r="1"></circle>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== 主舞台：一次只顯示一題 ==================== -->
+  <main class="relative z-20 w-full h-full flex flex-col items-center justify-center px-6">
+
+    <!-- 【第一題：封面 — 你愛我嗎?】 -->
+    <section id="scene-1" class="w-full max-w-md flex flex-col items-center text-center transition-all duration-500">
+      <!-- 手繪簡約雙心線條插畫 -->
+      <div class="mb-6 text-blushDark animate-float-slow">
+        <svg class="w-14 h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M26 46C26 46 10 35.5 10 23.5C10 18.2 14.2 14 19.5 14C22.8 14 25.7 15.7 27.3 18.3C28.9 15.7 31.8 14 35.1 14C40.4 14 44.6 18.2 44.6 23.5C44.6 25.4 44.1 27.2 43.2 28.8" />
+          <path d="M39 51C39 51 27 43.2 27 34.4C27 30.5 30.1 27.4 34 27.4C36.4 27.4 38.5 28.6 39.7 30.5C40.9 28.6 43 27.4 45.4 27.4C49.3 27.4 52.4 30.5 52.4 34.4C52.4 43.2 39 51 39 51Z" fill="rgba(232,155,147,0.16)" />
+        </svg>
+      </div>
+
+      <h1 id="q1-title-text" class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-stone-800 mb-3">
+        你愛我嗎?
+      </h1>
+      <p id="q1-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-10 min-h-[1.25rem]">
+        請誠實回答這個問題
+      </p>
+
+      <!-- 按鈕區：「愛」會隨點擊「不愛」等比例變大 -->
+      <div id="q1-buttons-wrap" class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 w-full min-h-[110px]">
+        <button id="btn-q1-yes" onclick="handleQ1Yes()"
+          style="transform: scale(1);"
+          class="px-8 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:opacity-90 transition-all duration-300 flex items-center gap-2 z-20">
+          <svg class="w-4 h-4 text-blush" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+          <span id="q1-yes-label">愛</span>
+        </button>
+
+        <button id="btn-q1-no" onclick="handleQ1No()"
+          class="px-7 py-3.5 rounded-full bg-white/90 text-stone-600 border border-stone-300/90 font-normal text-base tracking-wider shadow-sm hover:bg-stone-100 active:scale-95 transition-all duration-200 z-10">
+          <span id="q1-no-label">不愛</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 【第二題：階段 A — 你相信我會變得更好嗎?】 -->
+    <section id="scene-2-ask" class="hidden w-full max-w-md flex-col items-center text-center">
+      <!-- 手繪新芽成長線條插畫 -->
+      <div class="mb-6 text-sage animate-float-slow">
+        <svg class="w-14 h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 50V28" />
+          <path d="M32 34C22 34 16 27 16 18C25 18 32 24 32 34Z" fill="rgba(143,168,155,0.16)" />
+          <path d="M32 28C42 28 48 21 48 12C39 12 32 18 32 28Z" fill="rgba(143,168,155,0.16)" />
+          <path d="M22 50H42" />
+        </svg>
+      </div>
+
+      <h2 id="q2-title-text" class="font-serif text-2xl sm:text-4xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
+        你相信我會變得更好嗎?
+      </h2>
+      <p id="q2-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-12 min-h-[1.25rem]">
+        給我一個證明自己的機會
+      </p>
+
+      <div class="flex items-center justify-center gap-6">
+        <button id="btn-q2-yes" onclick="handleQ2Yes(event)"
+          class="px-9 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center gap-2">
+          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span id="q2-yes-label">是</span>
+        </button>
+
+        <!-- 佔位佔格（當否按鈕變成 fixed 亂跑時保持「是」的位置穩定） -->
+        <div id="q2-no-placeholder" class="hidden w-[92px] h-[52px]"></div>
+
+        <button id="btn-q2-no" onclick="handleQ2No()"
+          class="px-8 py-3.5 rounded-full bg-white/90 text-stone-600 border border-stone-300/90 font-normal text-base tracking-wider shadow-sm hover:bg-stone-100 active:scale-95 z-30">
+          <span id="q2-no-label">否</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 【第二題：階段 B — 爆炸後列出「我知道自己該改變的點」左右滑動卡片】 -->
+    <section id="scene-2-cards" class="hidden w-full max-w-sm sm:max-w-md flex-col items-center">
+      <div class="text-center mb-5">
+        <span class="inline-block text-[11px] uppercase tracking-[0.2em] text-stone-400 mb-1">SELF REFLECTION</span>
+        <h3 id="q2-cards-heading" class="font-serif text-xl sm:text-2xl font-semibold text-stone-800">
+          我知道自己該改變的點
+        </h3>
+        <p class="text-xs text-stone-500 mt-1.5 flex items-center justify-center gap-3">
+          <span class="inline-flex items-center gap-1 text-stone-500">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            往左滑：說得錯
+          </span>
+          <span class="text-stone-300">|</span>
+          <span class="inline-flex items-center gap-1 text-blushDark font-medium">
+            往右滑：說得對
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+          </span>
+        </p>
+      </div>
+
+      <!-- 卡片堆疊容器 -->
+      <div id="card-stack" class="relative w-full h-[270px] sm:h-[300px] my-2 flex items-center justify-center">
+        <!-- 卡片將由 JS 動態渲染 -->
+      </div>
+
+      <!-- 進度計數與底部快捷操作鈕（零 Emoji，純自繪 SVG） -->
+      <div class="mt-5 flex flex-col items-center gap-4 w-full">
+        <div id="card-progress-text" class="text-xs text-stone-400 tracking-widest font-medium">
+          1 / 5
+        </div>
+
+        <div class="flex items-center justify-center gap-7">
+          <!-- 左滑快捷鈕：說得錯 -->
+          <button onclick="triggerSwipeAction('left')" aria-label="說得錯"
+            class="w-14 h-14 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center text-stone-500 hover:text-stone-800 hover:border-stone-300 active:scale-90 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- 右滑快捷鈕：說得對 -->
+          <button onclick="triggerSwipeAction('right')" aria-label="說得對"
+            class="w-14 h-14 rounded-full bg-stone-800 shadow-md flex items-center justify-center text-blush hover:bg-stone-700 active:scale-90 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 【第三題：慢慢一句一句浮現告白】 -->
+    <section id="scene-3" class="hidden w-full max-w-md flex-col items-center text-center px-4">
+      <!-- 極簡信封/星芒線條裝飾 -->
+      <div class="mb-7 text-stone-400">
+        <svg class="w-10 h-10 mx-auto" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 6L26.8 17.2L38 20L26.8 22.8L24 34L21.2 22.8L10 20L21.2 17.2L24 6Z" />
+          <circle cx="37" cy="35" r="1.5" fill="currentColor" />
+          <circle cx="12" cy="36" r="1" fill="currentColor" />
+        </svg>
+      </div>
+
+      <!-- 逐句淡入容器 -->
+      <div id="q3-lines-container" class="flex flex-col items-center gap-4 sm:gap-5 w-full min-h-[240px] justify-center">
+        <!-- 由 JS 依序淡入產生 -->
+      </div>
+
+      <!-- 全部句子出現後的重新體驗按鈕 -->
+      <div id="q3-footer-actions" class="mt-10 opacity-0 pointer-events-none transition-opacity duration-700">
+        <button onclick="restartExperience()"
+          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-200/90 text-xs text-stone-500 hover:text-stone-800 tracking-wider shadow-sm transition active:scale-95">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>再看一次</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 輕量提示氣泡 (Toast，取代 alert) ==================== -->
+  <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-stone-800/95 text-white text-xs tracking-wide shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <span id="toast-msg">已儲存設定</span>
+  </div>
+
+  <!-- ==================== 後台登入驗證彈窗 (admin / 8888) ==================== -->
+  <div id="admin-login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/40 backdrop-blur-xs px-5">
+    <div class="w-full max-w-xs bg-white rounded-3xl p-6 shadow-2xl border border-stone-100 animate-soft-pop">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2 text-stone-800 font-medium text-base">
+          <svg class="w-4 h-4 text-stone-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <span>後台管理驗證</span>
+        </div>
+        <button onclick="closeAdminGate()" class="p-1.5 rounded-full text-stone-400 hover:text-stone-700 hover:bg-stone-100">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitAdminLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-stone-500 mb-1">帳號</label>
+          <input id="login-user" type="text" autocomplete="username" placeholder="請輸入帳號"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-800 focus:outline-none focus:border-stone-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-stone-500 mb-1">密碼</label>
+          <input id="login-pass" type="password" autocomplete="current-password" placeholder="請輸入密碼"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-800 focus:outline-none focus:border-stone-500" />
+        </div>
+        <p id="login-error" class="text-xs text-rose-500 hidden">帳號或密碼錯誤，請重新輸入</p>
+        <button type="submit"
+          class="w-full py-2.5 rounded-xl bg-stone-800 text-white text-sm font-medium hover:bg-stone-700 active:scale-98 transition">
+          進入後台
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 後台設定完整面板 ==================== -->
+  <div id="admin-panel-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-stone-900/45 backdrop-blur-xs">
+    <div class="w-full sm:max-w-2xl h-[90dvh] sm:h-[85dvh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 flex flex-col overflow-hidden">
+
+      <!-- 後台標題列 -->
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between bg-stone-50/70">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-stone-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <div>
+            <h2 class="text-base font-semibold text-stone-800">互動內容與視覺後台</h2>
+            <p class="text-[11px] text-stone-400">修改後會自動儲存於瀏覽器，並可即時預覽</p>
+          </div>
+        </div>
+
+        <button onclick="closeAdminPanel()" class="p-2 rounded-full text-stone-400 hover:text-stone-800 hover:bg-stone-200/60 transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 題目切換分頁籤 -->
+      <div class="px-5 pt-3 border-b border-stone-100 flex items-center gap-2 overflow-x-auto bg-white">
+        <button onclick="switchAdminTab(1)" id="admin-tab-1"
+          class="px-4 py-2.5 text-xs font-medium border-b-2 border-stone-800 text-stone-900 whitespace-nowrap transition">
+          第一題：封面問答
+        </button>
+        <button onclick="switchAdminTab(2)" id="admin-tab-2"
+          class="px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-400 hover:text-stone-700 whitespace-nowrap transition">
+          第二題：信任與反思卡片
+        </button>
+        <button onclick="switchAdminTab(3)" id="admin-tab-3"
+          class="px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-400 hover:text-stone-700 whitespace-nowrap transition">
+          第三題：逐句告白
+        </button>
+        <button onclick="switchAdminTab(4)" id="admin-tab-4"
+          class="px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-400 hover:text-stone-700 whitespace-nowrap transition">
+          備份 / 還原
+        </button>
+      </div>
+
+      <!-- 後台內容滾動區 -->
+      <div class="flex-1 overflow-y-auto p-5 space-y-6 custom-scroll">
+
+        <!-- ===== 分頁 1：第一題設定 ===== -->
+        <div id="admin-pane-1" class="space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">文字內容設定</span>
+            <button onclick="previewSpecificScene(1)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
+              <span>切換前台至此題</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">主標題</label>
+              <input id="cfg-q1-title" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">副標題提示</label>
+              <input id="cfg-q1-subtitle" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">肯定按鈕文字</label>
+              <input id="cfg-q1-yes" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">否定按鈕文字（點10次跳轉）</label>
+              <input id="cfg-q1-no" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+          </div>
+
+          <!-- 共用區塊產生器：第一題背景與貼圖 -->
+          <div id="admin-bg-sticker-1"></div>
+        </div>
+
+        <!-- ===== 分頁 2：第二題設定 ===== -->
+        <div id="admin-pane-2" class="hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">問答與逃跑按鈕設定</span>
+            <button onclick="previewSpecificScene(2)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
+              <span>切換前台至此題</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-stone-500 mb-1">問題標題</label>
+              <input id="cfg-q2-title" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">副標題</label>
+              <input id="cfg-q2-subtitle" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">滑動卡片區標題</label>
+              <input id="cfg-q2-cards-heading" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">同意按鈕文字</label>
+              <input id="cfg-q2-yes" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">逃跑按鈕文字（點10次跳轉）</label>
+              <input id="cfg-q2-no" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+          </div>
+
+          <!-- 反思卡片列表管理 -->
+          <div class="pt-2 border-t border-stone-100">
+            <div class="flex items-center justify-between mb-2.5">
+              <label class="text-xs font-semibold text-stone-700">我知道自己該改變的點（右滑對 / 左滑錯）</label>
+              <button onclick="addReflectionCard()"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-stone-800 text-white text-xs hover:bg-stone-700">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>新增卡片</span>
+              </button>
+            </div>
+            <div id="cfg-q2-cards-list" class="space-y-2"></div>
+          </div>
+
+          <div id="admin-bg-sticker-2"></div>
+        </div>
+
+        <!-- ===== 分頁 3：第三題設定 ===== -->
+        <div id="admin-pane-3" class="hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">逐句浮現告白台詞（依序出現）</span>
+            <div class="flex items-center gap-3">
+              <button onclick="previewSpecificScene(3)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
+                <span>切換前台至此題</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+              <button onclick="addEndingLine()"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-stone-800 text-white text-xs hover:bg-stone-700">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>新增一句</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="cfg-q3-lines-list" class="space-y-2"></div>
+
+          <div id="admin-bg-sticker-3"></div>
+        </div>
+
+        <!-- ===== 分頁 4：匯出 / 匯入與重設 ===== -->
+        <div id="admin-pane-4" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200/80 space-y-3">
+            <h4 class="text-xs font-semibold text-stone-700">設定檔備份與還原</h4>
+            <p class="text-xs text-stone-500 leading-relaxed">
+              所有自訂文字、背景圖片與可愛貼圖皆保存在目前瀏覽器中。你也可以匯出設定檔或還原為預設簡約版本。
+            </p>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button onclick="exportConfigJSON()"
+                class="px-4 py-2 rounded-xl bg-white border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-100">
+                匯出設定 JSON
+              </button>
+              <label class="px-4 py-2 rounded-xl bg-white border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-100 cursor-pointer">
+                匯入設定 JSON
+                <input type="file" accept=".json" onchange="importConfigJSON(event)" class="hidden" />
+              </label>
+              <button onclick="resetToDefaultConfig()"
+                class="px-4 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-medium text-rose-600 hover:bg-rose-100">
+                一鍵還原預設值
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 後台底部儲存列 -->
+      <div class="px-5 py-3.5 border-t border-stone-100 bg-stone-50/80 flex items-center justify-between gap-3">
+        <button onclick="enterStickerPlacementMode()"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-stone-300 text-xs font-medium text-stone-700 hover:bg-stone-100 transition">
+          <svg class="w-4 h-4 text-blushDark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"></path>
+          </svg>
+          <span>在畫面上拖曳調整貼圖</span>
+        </button>
+
+        <button onclick="saveAdminSettings()"
+          class="px-6 py-2.5 rounded-xl bg-stone-800 text-white text-xs sm:text-sm font-medium hover:bg-stone-700 shadow-sm active:scale-95 transition">
+          儲存並套用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 隱藏檔案上傳器（背景圖 & PNG/GIF 貼圖） -->
+  <input type="file" id="hidden-bg-uploader" accept="image/*" class="hidden" />
+  <input type="file" id="hidden-sticker-uploader" accept="image/png,image/gif,image/webp,image/svg+xml,image/*" class="hidden" />
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 預設資料結構與狀態管理
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'couple_interactive_story_v1';
+
+    // 內建手繪簡約可愛線條 SVG 貼圖庫（完全不使用現成 Emoji）
+    const BUILTIN_STICKERS = [
+      {
+        id: 'svg-heart-spark',
+        name: '手繪愛心',
+        src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M50 82C50 82 16 60 16 36C16 25 24.5 17 35 17C41.5 17 47.2 20.4 50 25.6C52.8 20.4 58.5 17 65 17C75.5 17 84 25 84 36C84 60 50 82 50 82Z" fill="#F5CBC6" stroke="#D67D74" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 29C27 31 26 34 26 37" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></svg>`)
+      },
+      {
+        id: 'svg-bunny-cute',
+        name: '簡約小兔',
+        src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M36 46C31 26 33 14 39 14C45 14 46 28 45 44" fill="#FFFFFF" stroke="#4A4542" stroke-width="3" stroke-linecap="round"/><path d="M64 46C69 26 67 14 61 14C55 14 54 28 55 44" fill="#FFFFFF" stroke="#4A4542" stroke-width="3" stroke-linecap="round"/><ellipse cx="50" cy="64" rx="26" ry="22" fill="#FFFFFF" stroke="#4A4542" stroke-width="3"/><circle cx="40" cy="61" r="2.5" fill="#4A4542"/><circle cx="60" cy="61" r="2.5" fill="#4A4542"/><ellipse cx="34" cy="67" rx="4" ry="2.5" fill="#F3B5AE"/><ellipse cx="66" cy="67" rx="4" ry="2.5" fill="#F3B5AE"/><path d="M47 67Q50 70 53 67" stroke="#4A4542" stroke-width="2.5" stroke-linecap="round"/></svg>`)
+      },
+      {
+        id: 'svg-bear-hug',
+        name: '呆萌小熊',
+        src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><circle cx="29" cy="34" r="10" fill="#EADCCF" stroke="#4A4542" stroke-width="3"/><circle cx="71" cy="34" r="10" fill="#EADCCF" stroke="#4A4542" stroke-width="3"/><ellipse cx="50" cy="58" rx="28" ry="25" fill="#F5ECE3" stroke="#4A4542" stroke-width="3"/><ellipse cx="50" cy="64" rx="10" ry="7.5" fill="#FFFFFF"/><circle cx="40" cy="53" r="2.5" fill="#4A4542"/><circle cx="60" cy="53" r="2.5" fill="#4A4542"/><circle cx="50" cy="61" r="2.5" fill="#4A4542"/><path d="M46 66Q50 69 54 66" stroke="#4A4542" stroke-width="2.5" stroke-linecap="round"/></svg>`)
+      },
+      {
+        id: 'svg-flower-soft',
+        name: '小雛菊',
+        src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><g stroke="#5C5550" stroke-width="2.8" fill="#FFFFFF"><circle cx="50" cy="27" r="11"/><circle cx="50" cy="73" r="11"/><circle cx="27" cy="50" r="11"/><circle cx="73" cy="50" r="11"/><circle cx="34" cy="34" r="11"/><circle cx="66" cy="34" r="11"/><circle cx="34" cy="66" r="11"/><circle cx="66" cy="66" r="11"/></g><circle cx="50" cy="50" r="12" fill="#F6D58E" stroke="#5C5550" stroke-width="2.8"/></svg>`)
+      },
+      {
+        id: 'svg-star-doodle',
+        name: '手繪星星',
+        src: 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M50 14L60.2 36.8L85 39.6L66.4 56.2L71.6 80.6L50 68L28.4 80.6L33.6 56.2L15 39.6L39.8 36.8L50 14Z" fill="#FBE7B2" stroke="#C99E48" stroke-width="3.2" stroke-linejoin="round"/></svg>`)
+      }
+    ];
+
+    // 預設背景選項（純色、柔霧漸層、極簡細線/圓點圖案）
+    const BG_PRESETS = [
+      { id: 'bg-preset-cream', name: '暖白純色' },
+      { id: 'bg-preset-blush-mist', name: '柔霧粉漸層' },
+      { id: 'bg-preset-warm-sand', name: '燕麥暖漸層' },
+      { id: 'bg-preset-sage-mist', name: '鼠尾草淡綠' },
+      { id: 'bg-preset-minimal-dots', name: '極簡圓點' },
+      { id: 'bg-preset-minimal-grid', name: '細線方格' },
+      { id: 'bg-preset-minimal-lines', name: '斜紋細線' }
+    ];
+
+    // 預設完整設定
+    function getDefaultConfig() {
+      return {
+        q1: {
+          title: '你愛我嗎?',
+          subtitle: '請誠實回答這個問題',
+          yesLabel: '愛',
+          noLabel: '不愛',
+          bgType: 'preset', // 'preset' | 'image'
+          bgPreset: 'bg-preset-cream',
+          bgImage: '',
+          stickers: [
+            {
+              id: 'stk-init-1',
+              src: BUILTIN_STICKERS[0].src,
+              x: 76, // 百分比位置 (0-100)
+              y: 24,
+              size: 72
+            }
+          ]
+        },
+        q2: {
+          title: '你相信我會變得更好嗎?',
+          subtitle: '給我一個證明自己的機會',
+          yesLabel: '是',
+          noLabel: '否',
+          cardsHeading: '我知道自己該改變的點',
+          cards: [
+            '有時候太固執，沒有第一時間先傾聽你的感受',
+            '忙起來的時候容易忽略你的訊息與小情緒',
+            '偶爾脾氣急躁，講話語氣不夠溫柔體貼',
+            '有時候粗心大意，忘記我們說好的小約定',
+            '太常把你的包容與體貼當成理所當然'
+          ],
+          bgType: 'preset',
+          bgPreset: 'bg-preset-minimal-dots',
+          bgImage: '',
+          stickers: [
+            {
+              id: 'stk-init-2',
+              src: BUILTIN_STICKERS[1].src,
+              x: 20,
+              y: 22,
+              size: 76
+            }
+          ]
+        },
+        q3: {
+          lines: [
+            '我知道我真的很不好',
+            '但是我一定',
+            '一定會努力改變',
+            '你可以相信我。',
+            '愛你的Wei'
+          ],
+          bgType: 'preset',
+          bgPreset: 'bg-preset-blush-mist',
+          bgImage: '',
+          stickers: [
+            {
+              id: 'stk-init-3',
+              src: BUILTIN_STICKERS[3].src,
+              x: 78,
+              y: 74,
+              size: 74
+            }
+          ]
+        }
+      };
+    }
+
+    let appConfig = loadConfig();
+
+    // 互動執行期狀態
+    const runtime = {
+      currentScene: 1, // 1: 第一題, 2: 第二題(問答或卡片), 3: 第三題
+      q2SubStage: 'ask', // 'ask' | 'cards'
+      q1NoCount: 0,
+      q2NoCount: 0,
+      cardIndex: 0,
+      swipeResults: [],
+      isStickerEditMode: false,
+      activeUploadTargetQ: 1,
+      q3Timers: []
+    };
+
+    function loadConfig() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultConfig();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultConfig();
+        return {
+          q1: { ...def.q1, ...(parsed.q1 || {}) },
+          q2: { ...def.q2, ...(parsed.q2 || {}) },
+          q3: { ...def.q3, ...(parsed.q3 || {}) }
+        };
+      } catch (e) {
+        console.warn('讀取設定失敗，使用預設值', e);
+        return getDefaultConfig();
+      }
+    }
+
+    function persistConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+        return true;
+      } catch (e) {
+        showToast('儲存空間已滿，建議縮小圖片或匯出備份');
+        return false;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. 場景切換、背景套用與貼圖系統（含拖曳位置與大小調整）
+     * ============================================================================
+     */
+    function applySceneVisuals(sceneNum) {
+      const qKey = 'q' + sceneNum;
+      const cfg = appConfig[qKey];
+      const bgEl = document.getElementById('stage-bg');
+      const overlayEl = document.getElementById('stage-bg-overlay');
+
+      // 清除既有 preset class
+      BG_PRESETS.forEach(p => bgEl.classList.remove(p.id));
+
+      if (cfg.bgType === 'image' && cfg.bgImage) {
+        bgEl.style.backgroundImage = `url("${cfg.bgImage}")`;
+        overlayEl.classList.remove('hidden');
+      } else {
+        bgEl.style.backgroundImage = '';
+        bgEl.classList.add(cfg.bgPreset || 'bg-preset-cream');
+        overlayEl.classList.add('hidden');
+      }
+
+      // 更新頂部進度點
+      [1, 2, 3].forEach(idx => {
+        const dot = document.getElementById(`dot-step-${idx}`);
+        if (idx === sceneNum) {
+          dot.className = 'w-5 h-2 rounded-full bg-stone-800 transition-all duration-300';
+        } else if (idx < sceneNum) {
+          dot.className = 'w-2 h-2 rounded-full bg-blushDark transition-all duration-300';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-stone-300 transition-all duration-300';
+        }
+      });
+
+      // 渲染該題的貼圖（PNG / GIF / 內建 SVG）
+      renderStickersForScene(sceneNum);
+    }
+
+    function renderStickersForScene(sceneNum) {
+      const layer = document.getElementById('sticker-layer');
+      layer.innerHTML = '';
+      const cfg = appConfig['q' + sceneNum];
+      const stickers = cfg.stickers || [];
+
+      if (runtime.isStickerEditMode) {
+        layer.classList.remove('pointer-events-none');
+        layer.classList.add('pointer-events-auto');
+      } else {
+        layer.classList.add('pointer-events-none');
+        layer.classList.remove('pointer-events-auto');
+      }
+
+      stickers.forEach((stk, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'absolute -translate-x-1/2 -translate-y-1/2 select-none transition-shadow';
+        wrapper.style.left = `${stk.x}%`;
+        wrapper.style.top = `${stk.y}%`;
+        wrapper.style.width = `${stk.size}px`;
+        wrapper.style.height = `${stk.size}px`;
+
+        const img = document.createElement('img');
+        img.src = stk.src;
+        img.alt = '貼圖裝飾';
+        img.draggable = false;
+        img.className = 'w-full h-full object-contain pointer-events-none drop-shadow-xs';
+        wrapper.appendChild(img);
+
+        // 若處於「畫面上拖曳調整貼圖」模式，加上控制框、縮放與刪除鈕
+        if (runtime.isStickerEditMode) {
+          wrapper.classList.add('sticker-editable', 'rounded-2xl', 'p-1');
+
+          // 刪除鈕
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'absolute -top-2.5 -left-2.5 w-6 h-6 rounded-full bg-rose-500 text-white flex items-center justify-center shadow-md';
+          delBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+          delBtn.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            cfg.stickers.splice(idx, 1);
+            persistConfig();
+            renderStickersForScene(sceneNum);
+            refreshAdminStickerPreviews(sceneNum);
+          });
+          wrapper.appendChild(delBtn);
+
+          // 縮放把手（右下角）
+          const resizeHandle = document.createElement('div');
+          resizeHandle.className = 'absolute -bottom-2.5 -right-2.5 w-6 h-6 rounded-full bg-stone-800 text-white flex items-center justify-center shadow-md cursor-nwse-resize';
+          resizeHandle.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line></svg>`;
+          wrapper.appendChild(resizeHandle);
+
+          // 拖曳移動邏輯
+          let dragMode = null; // 'move' | 'resize'
+          let startX = 0, startY = 0;
+          let initLeftPct = stk.x, initTopPct = stk.y, initSize = stk.size;
+
+          wrapper.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            dragMode = 'move';
+            startX = e.clientX;
+            startY = e.clientY;
+            initLeftPct = stk.x;
+            initTopPct = stk.y;
+            wrapper.setPointerCapture(e.pointerId);
+          });
+
+          resizeHandle.addEventListener('pointerdown', (e) => {
+            e.stopPropagation();
+            dragMode = 'resize';
+            startX = e.clientX;
+            startY = e.clientY;
+            initSize = stk.size;
+            resizeHandle.setPointerCapture(e.pointerId);
+          });
+
+          const onPointerMove = (e) => {
+            if (!dragMode) return;
+            if (dragMode === 'move') {
+              const dxPct = ((e.clientX - startX) / window.innerWidth) * 100;
+              const dyPct = ((e.clientY - startY) / window.innerHeight) * 100;
+              stk.x = Math.max(6, Math.min(94, Math.round((initLeftPct + dxPct) * 10) / 10));
+              stk.y = Math.max(8, Math.min(92, Math.round((initTopPct + dyPct) * 10) / 10));
+              wrapper.style.left = `${stk.x}%`;
+              wrapper.style.top = `${stk.y}%`;
+            } else if (dragMode === 'resize') {
+              const delta = Math.max(e.clientX - startX, e.clientY - startY);
+              stk.size = Math.max(36, Math.min(240, Math.round(initSize + delta)));
+              wrapper.style.width = `${stk.size}px`;
+              wrapper.style.height = `${stk.size}px`;
+            }
+          };
+
+          const onPointerUp = () => {
+            if (dragMode) {
+              dragMode = null;
+              persistConfig();
+            }
+          };
+
+          wrapper.addEventListener('pointermove', onPointerMove);
+          wrapper.addEventListener('pointerup', onPointerUp);
+          resizeHandle.addEventListener('pointermove', onPointerMove);
+          resizeHandle.addEventListener('pointerup', onPointerUp);
+        }
+
+        layer.appendChild(wrapper);
+      });
+    }
+
+    function goToScene(sceneNum) {
+      runtime.currentScene = sceneNum;
+
+      // 隱藏所有場景
+      document.getElementById('scene-1').classList.add('hidden');
+      document.getElementById('scene-1').classList.remove('flex');
+      document.getElementById('scene-2-ask').classList.add('hidden');
+      document.getElementById('scene-2-ask').classList.remove('flex');
+      document.getElementById('scene-2-cards').classList.add('hidden');
+      document.getElementById('scene-2-cards').classList.remove('flex');
+      document.getElementById('scene-3').classList.add('hidden');
+      document.getElementById('scene-3').classList.remove('flex');
+
+      // 清除第三題計時器
+      runtime.q3Timers.forEach(t => clearTimeout(t));
+      runtime.q3Timers = [];
+
+      // 重置逃跑按鈕位置（避免殘留 fixed 狀態）
+      resetQ2NoButtonPosition();
+
+      applySceneVisuals(sceneNum);
+
+      if (sceneNum === 1) {
+        const s1 = document.getElementById('scene-1');
+        s1.classList.remove('hidden');
+        s1.classList.add('flex');
+        syncQ1Texts();
+      } else if (sceneNum === 2) {
+        if (runtime.q2SubStage === 'cards') {
+          const s2c = document.getElementById('scene-2-cards');
+          s2c.classList.remove('hidden');
+          s2c.classList.add('flex');
+          renderSwipeCards();
+        } else {
+          const s2a = document.getElementById('scene-2-ask');
+          s2a.classList.remove('hidden');
+          s2a.classList.add('flex');
+          syncQ2Texts();
+        }
+      } else if (sceneNum === 3) {
+        const s3 = document.getElementById('scene-3');
+        s3.classList.remove('hidden');
+        s3.classList.add('flex');
+        playEndingSequence();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. 第一題互動邏輯：「你愛我嗎?」
+     *    - 點「愛」直接跳下一題
+     *    - 點「不愛」讓「愛」逐漸變大，點到第 10 次強制跳轉下一題
+     * ============================================================================
+     */
+    function syncQ1Texts() {
+      document.getElementById('q1-title-text').textContent = appConfig.q1.title;
+      document.getElementById('q1-subtitle-text').textContent = appConfig.q1.subtitle;
+      document.getElementById('q1-yes-label').textContent = appConfig.q1.yesLabel;
+      document.getElementById('q1-no-label').textContent = appConfig.q1.noLabel;
+    }
+
+    function handleQ1Yes() {
+      // 噴出柔和愛心粒子並進入第二題
+      spawnHeartExplosion(window.innerWidth / 2, window.innerHeight / 2, 26);
+      runtime.q2SubStage = 'ask';
+      runtime.q2NoCount = 0;
+      setTimeout(() => goToScene(2), 260);
+    }
+
+    function handleQ1No() {
+      runtime.q1NoCount += 1;
+
+      // 點到第 10 次時強制跳轉至下一題
+      if (runtime.q1NoCount >= 10) {
+        spawnHeartExplosion(window.innerWidth / 2, window.innerHeight / 2, 34);
+        runtime.q2SubStage = 'ask';
+        runtime.q2NoCount = 0;
+        goToScene(2);
+        return;
+      }
+
+      // 每次點擊「不愛」，「愛」按鈕等比例放大
+      const yesBtn = document.getElementById('btn-q1-yes');
+      const noBtn = document.getElementById('btn-q1-no');
+      const subEl = document.getElementById('q1-subtitle-text');
+
+      const newScale = 1 + runtime.q1NoCount * 0.24;
+      yesBtn.style.transform = `scale(${newScale})`;
+
+      // 微幅縮小「不愛」按鈕並更新溫柔提示語
+      const noScale = Math.max(0.76, 1 - runtime.q1NoCount * 0.025);
+      noBtn.style.transform = `scale(${noScale})`;
+
+      const hints = [
+        '再仔細想一下下喔',
+        '真的嗎？再給你一次機會',
+        '「愛」好像變得更明顯了',
+        '你看它已經這麼大了',
+        '手滑按錯了吧？',
+        '再點下去就要滿出來了',
+        '心裡其實是愛的對吧',
+        '快要遮住整個畫面囉',
+        '最後一次確認眼神！'
+      ];
+      subEl.textContent = hints[(runtime.q1NoCount - 1) % hints.length];
+    }
+
+    /**
+     * ============================================================================
+     * 4. 第二題互動邏輯：「你相信我會變得更好嗎?」
+     *    - 點「否」會隨機亂跑，直到第 10 次才會進下一階段
+     *    - 點「是」（或點滿 10 次「否」）爆炸列出「我知道自己該改變的點」左右滑卡片
+     * ============================================================================
+     */
+    function syncQ2Texts() {
+      document.getElementById('q2-title-text').textContent = appConfig.q2.title;
+      document.getElementById('q2-subtitle-text').textContent = appConfig.q2.subtitle;
+      document.getElementById('q2-yes-label').textContent = appConfig.q2.yesLabel;
+      document.getElementById('q2-no-label').textContent = appConfig.q2.noLabel;
+      document.getElementById('q2-cards-heading').textContent = appConfig.q2.cardsHeading;
+    }
+
+    function resetQ2NoButtonPosition() {
+      const noBtn = document.getElementById('btn-q2-no');
+      const placeholder = document.getElementById('q2-no-placeholder');
+      if (!noBtn) return;
+      noBtn.style.position = '';
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+      noBtn.style.transform = '';
+      if (placeholder) placeholder.classList.add('hidden');
+    }
+
+    function handleQ2No() {
+      runtime.q2NoCount += 1;
+
+      // 直到第 10 次才會進入下一階段（爆炸列出改變的點）
+      if (runtime.q2NoCount >= 10) {
+        triggerQ2ExplosionToCards(window.innerWidth / 2, window.innerHeight / 2);
+        return;
+      }
+
+      const noBtn = document.getElementById('btn-q2-no');
+      const placeholder = document.getElementById('q2-no-placeholder');
+      const subEl = document.getElementById('q2-subtitle-text');
+
+      // 顯示佔位元素避免「是」按鈕位移
+      placeholder.classList.remove('hidden');
+
+      // 計算螢幕安全範圍內的隨機座標
+      const btnRect = noBtn.getBoundingClientRect();
+      const padX = 24;
+      const padTop = 76;
+      const padBottom = 36;
+      const maxLeft = Math.max(padX, window.innerWidth - btnRect.width - padX);
+      const maxTop = Math.max(padTop, window.innerHeight - btnRect.height - padBottom);
+
+      const randLeft = Math.floor(padX + Math.random() * (maxLeft - padX));
+      const randTop = Math.floor(padTop + Math.random() * (maxTop - padTop));
+      const randRotate = Math.floor((Math.random() - 0.5) * 24);
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = `${randLeft}px`;
+      noBtn.style.top = `${randTop}px`;
+      noBtn.style.transform = `rotate(${randRotate}deg)`;
+
+      const hints = [
+        '抓不到我，點「是」比較快喔',
+        '這個選項正在逃跑中',
+        '再給自己一次相信我的機會嘛',
+        '哎呀，又滑走了',
+        '我會用行動證明給你看',
+        '真的不按按看「是」嗎？',
+        '它跑得越來越快了',
+        '還差一點點就追到了',
+        '最後一次機會囉！'
+      ];
+      subEl.textContent = hints[(runtime.q2NoCount - 1) % hints.length];
+    }
+
+    function handleQ2Yes(event) {
+      const cx = event ? event.clientX : window.innerWidth / 2;
+      const cy = event ? event.clientY : window.innerHeight / 2;
+      triggerQ2ExplosionToCards(cx, cy);
+    }
+
+    function triggerQ2ExplosionToCards(cx, cy) {
+      resetQ2NoButtonPosition();
+      // 華麗簡約的愛心與花瓣粒子爆炸效果
+      spawnHeartExplosion(cx, cy, 55);
+
+      runtime.q2SubStage = 'cards';
+      runtime.cardIndex = 0;
+      runtime.swipeResults = [];
+
+      setTimeout(() => {
+        document.getElementById('scene-2-ask').classList.add('hidden');
+        document.getElementById('scene-2-ask').classList.remove('flex');
+
+        const cardsSec = document.getElementById('scene-2-cards');
+        cardsSec.classList.remove('hidden');
+        cardsSec.classList.add('flex');
+        syncQ2Texts();
+        renderSwipeCards();
+      }, 360);
+    }
+
+    /**
+     * 渲染「我知道自己該改變的點」可左右滑動卡片堆疊
+     */
+    function renderSwipeCards() {
+      const stack = document.getElementById('card-stack');
+      const progressEl = document.getElementById('card-progress-text');
+      const cards = appConfig.q2.cards || [];
+
+      stack.innerHTML = '';
+
+      if (cards.length === 0 || runtime.cardIndex >= cards.length) {
+        // 全部卡片滑完，自動進入第三題
+        setTimeout(() => goToScene(3), 280);
+        return;
+      }
+
+      progressEl.textContent = `${runtime.cardIndex + 1} / ${cards.length}`;
+
+      // 最多同時顯示 3 張卡片營造層次堆疊感（由底層到頂層）
+      const visibleCount = Math.min(3, cards.length - runtime.cardIndex);
+      for (let offset = visibleCount - 1; offset >= 0; offset--) {
+        const idx = runtime.cardIndex + offset;
+        const text = cards[idx];
+        const isTop = offset === 0;
+
+        const card = document.createElement('div');
+        card.className = 'swipe-card absolute inset-0 rounded-3xl bg-white/95 backdrop-blur-md border border-stone-200/90 p-7 sm:p-8 flex flex-col justify-between transition-transform duration-300';
+        card.style.zIndex = 20 - offset;
+
+        if (!isTop) {
+          const scale = 1 - offset * 0.045;
+          const translateY = offset * 12;
+          card.style.transform = `translateY(${translateY}px) scale(${scale})`;
+          card.style.opacity = `${1 - offset * 0.22}`;
+        } else {
+          card.id = 'active-swipe-card';
+        }
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] tracking-[0.18em] text-stone-400 font-medium">POINT 0${idx + 1}</span>
+            <!-- 右滑「說得對」印章 -->
+            <span id="stamp-right-${idx}" class="opacity-0 px-3 py-1 rounded-full border border-blushDark text-blushDark text-xs font-semibold tracking-wider transition-opacity">
+              說得對
+            </span>
+            <!-- 左滑「說得錯」印章 -->
+            <span id="stamp-left-${idx}" class="opacity-0 px-3 py-1 rounded-full border border-stone-400 text-stone-500 text-xs font-semibold tracking-wider transition-opacity">
+              說得錯
+            </span>
+          </div>
+
+          <div class="my-auto py-4 text-center">
+            <p class="font-serif text-xl sm:text-2xl text-stone-800 leading-relaxed font-normal">
+              「${escapeHtml(text)}」
+            </p>
+          </div>
+
+          <div class="flex items-center justify-center gap-1.5 text-stone-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-300"></span>
+            <span class="w-6 h-[1px] bg-stone-200"></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-stone-300"></span>
+          </div>
+        `;
+
+        if (isTop) {
+          attachCardDragHandlers(card, idx);
+        }
+
+        stack.appendChild(card);
+      }
+    }
+
+    function attachCardDragHandlers(cardEl, cardIdx) {
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+
+      const stampRight = () => cardEl.querySelector(`#stamp-right-${cardIdx}`);
+      const stampLeft = () => cardEl.querySelector(`#stamp-left-${cardIdx}`);
+
+      cardEl.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        currentX = 0;
+        cardEl.style.transition = 'none';
+        cardEl.setPointerCapture(e.pointerId);
+      });
+
+      cardEl.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        currentX = e.clientX - startX;
+        const rotate = currentX * 0.055;
+        cardEl.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+        // 顯示左右滑動印章提示
+        const ratio = Math.min(1, Math.abs(currentX) / 85);
+        if (currentX > 15) {
+          if (stampRight()) stampRight().style.opacity = ratio;
+          if (stampLeft()) stampLeft().style.opacity = 0;
+        } else if (currentX < -15) {
+          if (stampLeft()) stampLeft().style.opacity = ratio;
+          if (stampRight()) stampRight().style.opacity = 0;
+        } else {
+          if (stampRight()) stampRight().style.opacity = 0;
+          if (stampLeft()) stampLeft().style.opacity = 0;
+        }
+      });
+
+      const finishDrag = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const threshold = 90;
+
+        if (currentX > threshold) {
+          completeCardSwipe(cardEl, 'right');
+        } else if (currentX < -threshold) {
+          completeCardSwipe(cardEl, 'left');
+        } else {
+          // 回彈原位
+          cardEl.style.transition = 'transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)';
+          cardEl.style.transform = 'translateX(0px) rotate(0deg)';
+          if (stampRight()) stampRight().style.opacity = 0;
+          if (stampLeft()) stampLeft().style.opacity = 0;
+        }
+      };
+
+      cardEl.addEventListener('pointerup', finishDrag);
+      cardEl.addEventListener('pointercancel', finishDrag);
+    }
+
+    function triggerSwipeAction(direction) {
+      const topCard = document.getElementById('active-swipe-card');
+      if (!topCard) return;
+      completeCardSwipe(topCard, direction);
+    }
+
+    function completeCardSwipe(cardEl, direction) {
+      const idx = runtime.cardIndex;
+      const stamp = cardEl.querySelector(`#stamp-${direction}-${idx}`);
+      if (stamp) stamp.style.opacity = 1;
+
+      const flyX = direction === 'right' ? window.innerWidth * 0.85 : -window.innerWidth * 0.85;
+      const flyRot = direction === 'right' ? 18 : -18;
+
+      cardEl.style.transition = 'transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease';
+      cardEl.style.transform = `translateX(${flyX}px) rotate(${flyRot}deg)`;
+      cardEl.style.opacity = '0';
+
+      if (direction === 'right') {
+        spawnHeartExplosion(window.innerWidth * 0.65, window.innerHeight * 0.48, 12);
+      }
+
+      runtime.swipeResults.push({
+        text: appConfig.q2.cards[idx],
+        agreed: direction === 'right'
+      });
+
+      setTimeout(() => {
+        runtime.cardIndex += 1;
+        renderSwipeCards();
+      }, 280);
+    }
+
+    /**
+     * ============================================================================
+     * 5. 第三題互動邏輯：慢慢一句一句浮現告白
+     * ============================================================================
+     */
+    function playEndingSequence() {
+      const container = document.getElementById('q3-lines-container');
+      const footerActions = document.getElementById('q3-footer-actions');
+      container.innerHTML = '';
+      footerActions.classList.add('opacity-0', 'pointer-events-none');
+
+      const lines = appConfig.q3.lines || [];
+
+      lines.forEach((lineText, idx) => {
+        const isLast = idx === lines.length - 1;
+        const p = document.createElement('p');
+
+        if (isLast) {
+          // 最後一句署名（例如：愛你的Wei）採用溫柔突出排版
+          p.className = 'mt-4 pt-4 border-t border-stone-300/70 px-6 font-serif text-xl sm:text-2xl font-semibold text-blushDark tracking-widest opacity-0';
+        } else {
+          p.className = 'font-serif text-xl sm:text-2xl text-stone-800 tracking-wider leading-relaxed opacity-0';
+        }
+
+        p.textContent = lineText;
+        container.appendChild(p);
+
+        // 每隔 1.15 秒慢慢浮現一句
+        const delay = 450 + idx * 1150;
+        const timer = setTimeout(() => {
+          p.classList.add('animate-fade-in-up');
+          if (isLast) {
+            spawnHeartExplosion(window.innerWidth / 2, window.innerHeight * 0.58, 22);
+            const endTimer = setTimeout(() => {
+              footerActions.classList.remove('opacity-0', 'pointer-events-none');
+            }, 900);
+            runtime.q3Timers.push(endTimer);
+          }
+        }, delay);
+
+        runtime.q3Timers.push(timer);
+      });
+    }
+
+    function restartExperience() {
+      runtime.q1NoCount = 0;
+      runtime.q2NoCount = 0;
+      runtime.q2SubStage = 'ask';
+      runtime.cardIndex = 0;
+
+      // 還原第一題按鈕大小
+      const yesBtn = document.getElementById('btn-q1-yes');
+      const noBtn = document.getElementById('btn-q1-no');
+      if (yesBtn) yesBtn.style.transform = 'scale(1)';
+      if (noBtn) noBtn.style.transform = 'scale(1)';
+
+      goToScene(1);
+    }
+
+    /**
+     * ============================================================================
+     * 6. 輕量粒子爆破特效引擎 (Canvas)
+     * ============================================================================
+     */
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let particles = [];
+    let fxAnimRunning = false;
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeFxCanvas);
+    resizeFxCanvas();
+
+    function spawnHeartExplosion(x, y, count = 30) {
+      const palette = ['#E89B93', '#D67D74', '#F3C6BF', '#8FA89B', '#E5C585'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 2.5 + Math.random() * 6.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 6 + Math.random() * 8,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.012,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          isHeart: Math.random() > 0.35,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.1
+        });
+      }
+      if (!fxAnimRunning) {
+        fxAnimRunning = true;
+        requestAnimationFrame(loopParticles);
+      }
+    }
+
+    function drawMiniHeart(ctx, x, y, size, color, alpha, rot) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size * 0.55;
+      ctx.moveTo(0, s * 0.4);
+      ctx.bezierCurveTo(-s, -s * 0.5, -s * 1.6, s * 0.6, 0, s * 1.5);
+      ctx.bezierCurveTo(s * 1.6, s * 0.6, s, -s * 0.5, 0, s * 0.4);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function loopParticles() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14; // 柔和重力
+        p.vx *= 0.98;
+        p.alpha -= p.decay;
+        p.rot += p.vRot;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        if (p.isHeart) {
+          drawMiniHeart(fxCtx, p.x, p.y, p.size, p.color, p.alpha, p.rot);
+        } else {
+          fxCtx.save();
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.fillStyle = p.color;
+          fxCtx.beginPath();
+          fxCtx.arc(p.x, p.y, p.size * 0.35, 0, Math.PI * 2);
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+      }
+
+      if (particles.length > 0) {
+        requestAnimationFrame(loopParticles);
+      } else {
+        fxAnimRunning = false;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. 後台登入驗證與管理面板邏輯 (admin / 8888)
+     * ============================================================================
+     */
+    function openAdminGate() {
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+      const modal = document.getElementById('admin-login-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => document.getElementById('login-user').focus(), 80);
+    }
+
+    function closeAdminGate() {
+      const modal = document.getElementById('admin-login-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+
+      if (user === 'admin' && pass === '8888') {
+        closeAdminGate();
+        openAdminPanel();
+      } else {
+        document.getElementById('login-error').classList.remove('hidden');
+      }
+    }
+
+    function openAdminPanel() {
+      populateAdminForm();
+      const panel = document.getElementById('admin-panel-modal');
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+    }
+
+    function closeAdminPanel() {
+      const panel = document.getElementById('admin-panel-modal');
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+    }
+
+    function switchAdminTab(tabNum) {
+      [1, 2, 3, 4].forEach(i => {
+        const tab = document.getElementById(`admin-tab-${i}`);
+        const pane = document.getElementById(`admin-pane-${i}`);
+        if (i === tabNum) {
+          tab.className = 'px-4 py-2.5 text-xs font-semibold border-b-2 border-stone-800 text-stone-900 whitespace-nowrap transition';
+          pane.classList.remove('hidden');
+        } else {
+          tab.className = 'px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-400 hover:text-stone-700 whitespace-nowrap transition';
+          pane.classList.add('hidden');
+        }
+      });
+    }
+
+    function populateAdminForm() {
+      // 第一題欄位
+      document.getElementById('cfg-q1-title').value = appConfig.q1.title;
+      document.getElementById('cfg-q1-subtitle').value = appConfig.q1.subtitle;
+      document.getElementById('cfg-q1-yes').value = appConfig.q1.yesLabel;
+      document.getElementById('cfg-q1-no').value = appConfig.q1.noLabel;
+
+      // 第二題欄位
+      document.getElementById('cfg-q2-title').value = appConfig.q2.title;
+      document.getElementById('cfg-q2-subtitle').value = appConfig.q2.subtitle;
+      document.getElementById('cfg-q2-cards-heading').value = appConfig.q2.cardsHeading;
+      document.getElementById('cfg-q2-yes').value = appConfig.q2.yesLabel;
+      document.getElementById('cfg-q2-no').value = appConfig.q2.noLabel;
+      renderAdminCardsList();
+
+      // 第三題欄位
+      renderAdminEndingLines();
+
+      // 渲染每一題的背景與貼圖控制器
+      [1, 2, 3].forEach(qNum => renderBgAndStickerControls(qNum));
+    }
+
+    function renderAdminCardsList() {
+      const list = document.getElementById('cfg-q2-cards-list');
+      list.innerHTML = '';
+      appConfig.q2.cards.forEach((txt, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <span class="text-xs text-stone-400 w-5 text-center">${idx + 1}</span>
+          <input type="text" value="${escapeAttr(txt)}" onchange="updateReflectionCardText(${idx}, this.value)"
+            class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm text-stone-800" />
+          <button type="button" onclick="removeReflectionCard(${idx})" class="p-2 text-stone-400 hover:text-rose-500">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addReflectionCard() {
+      appConfig.q2.cards.push('我會更認真傾聽你的想法');
+      renderAdminCardsList();
+    }
+
+    function updateReflectionCardText(idx, val) {
+      appConfig.q2.cards[idx] = val;
+    }
+
+    function removeReflectionCard(idx) {
+      if (appConfig.q2.cards.length <= 1) {
+        showToast('至少需要保留一張反思卡片喔');
+        return;
+      }
+      appConfig.q2.cards.splice(idx, 1);
+      renderAdminCardsList();
+    }
+
+    function renderAdminEndingLines() {
+      const list = document.getElementById('cfg-q3-lines-list');
+      list.innerHTML = '';
+      appConfig.q3.lines.forEach((txt, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        row.innerHTML = `
+          <span class="text-xs text-stone-400 w-5 text-center">${idx + 1}</span>
+          <input type="text" value="${escapeAttr(txt)}" onchange="updateEndingLineText(${idx}, this.value)"
+            class="flex-1 px-3 py-2 rounded-xl border border-stone-200 text-xs sm:text-sm text-stone-800" />
+          <button type="button" onclick="removeEndingLine(${idx})" class="p-2 text-stone-400 hover:text-rose-500">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function addEndingLine() {
+      appConfig.q3.lines.push('一直陪在你身邊');
+      renderAdminEndingLines();
+    }
+
+    function updateEndingLineText(idx, val) {
+      appConfig.q3.lines[idx] = val;
+    }
+
+    function removeEndingLine(idx) {
+      if (appConfig.q3.lines.length <= 1) {
+        showToast('至少需保留一句告白文字');
+        return;
+      }
+      appConfig.q3.lines.splice(idx, 1);
+      renderAdminEndingLines();
+    }
+
+    /**
+     * 渲染每題專屬的「背景設定（預設簡約/上傳圖片）」與「PNG/GIF 貼圖設定」
+     */
+    function renderBgAndStickerControls(qNum) {
+      const container = document.getElementById(`admin-bg-sticker-${qNum}`);
+      const cfg = appConfig['q' + qNum];
+
+      const presetButtonsHtml = BG_PRESETS.map(p => {
+        const selected = cfg.bgType === 'preset' && cfg.bgPreset === p.id;
+        return `
+          <button type="button" onclick="selectPresetBg(${qNum}, '${p.id}')"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs transition ${selected ? 'border-stone-800 bg-stone-50 font-semibold text-stone-900' : 'border-stone-200 text-stone-600 hover:bg-stone-50'}">
+            <span class="w-4 h-4 rounded-full border border-stone-300 ${p.id}"></span>
+            <span>${p.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const builtinStickerHtml = BUILTIN_STICKERS.map((s, sIdx) => `
+        <button type="button" onclick="addBuiltinStickerToQ(${qNum}, ${sIdx})" title="加入${s.name}"
+          class="w-11 h-11 p-1.5 rounded-xl border border-stone-200 bg-stone-50/60 hover:bg-white hover:border-stone-400 flex items-center justify-center transition">
+          <img src="${s.src}" alt="${s.name}" class="w-full h-full object-contain" />
+        </button>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="pt-4 border-t border-stone-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">第 ${qNum} 題背景樣式（簡約預設或自訂圖片）</span>
+            <button type="button" onclick="triggerBgImageUpload(${qNum})"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-xs text-stone-700 font-medium transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              <span>上傳背景圖片</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${presetButtonsHtml}
+          </div>
+
+          ${cfg.bgType === 'image' && cfg.bgImage ? `
+            <div class="flex items-center justify-between p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="flex items-center gap-2.5">
+                <img src="${cfg.bgImage}" class="w-10 h-10 rounded-lg object-cover border border-stone-200" />
+                <span class="text-xs text-stone-600">已套用自訂背景圖片</span>
+              </div>
+              <button type="button" onclick="selectPresetBg(${qNum}, 'bg-preset-cream')" class="text-xs text-rose-500 hover:underline">移除圖片</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="pt-4 border-t border-stone-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">第 ${qNum} 題可愛貼圖（支援 PNG / GIF 上傳）</span>
+            <button type="button" onclick="triggerStickerUpload(${qNum})"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush/25 hover:bg-blush/40 text-xs text-blushDark font-semibold transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>上傳 PNG / GIF</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] text-stone-400">快速加入手繪貼圖：</span>
+            ${builtinStickerHtml}
+          </div>
+
+          <div id="admin-sticker-list-${qNum}" class="space-y-2"></div>
+        </div>
+      `;
+
+      refreshAdminStickerPreviews(qNum);
+    }
+
+    function refreshAdminStickerPreviews(qNum) {
+      const listEl = document.getElementById(`admin-sticker-list-${qNum}`);
+      if (!listEl) return;
+      const cfg = appConfig['q' + qNum];
+      const stickers = cfg.stickers || [];
+
+      if (stickers.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-stone-400">目前尚無貼圖，可從上方選擇或上傳 PNG / GIF。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = stickers.map((stk, idx) => `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-stone-50 border border-stone-200/80">
+          <div class="flex items-center gap-2.5">
+            <img src="${stk.src}" class="w-9 h-9 object-contain rounded-lg bg-white p-1 border border-stone-100" />
+            <div class="text-xs text-stone-600">
+              <div>貼圖 #${idx + 1}</div>
+              <div class="text-[11px] text-stone-400">位置 (${Math.round(stk.x)}%, ${Math.round(stk.y)}%) · 大小 ${stk.size}px</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="range" min="36" max="220" value="${stk.size}"
+              oninput="updateStickerSize(${qNum}, ${idx}, this.value)"
+              class="w-20 accent-stone-800" />
+            <button type="button" onclick="removeStickerFromQ(${qNum}, ${idx})" class="p-1.5 text-stone-400 hover:text-rose-500">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectPresetBg(qNum, presetId) {
+      appConfig['q' + qNum].bgType = 'preset';
+      appConfig['q' + qNum].bgPreset = presetId;
+      renderBgAndStickerControls(qNum);
+      if (runtime.currentScene === qNum) applySceneVisuals(qNum);
+    }
+
+    function addBuiltinStickerToQ(qNum, sIdx) {
+      const cfg = appConfig['q' + qNum];
+      cfg.stickers.push({
+        id: 'stk-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        src: BUILTIN_STICKERS[sIdx].src,
+        x: 25 + Math.round(Math.random() * 50),
+        y: 22 + Math.round(Math.random() * 52),
+        size: 76
+      });
+      refreshAdminStickerPreviews(qNum);
+      if (runtime.currentScene === qNum) renderStickersForScene(qNum);
+      showToast('已加入貼圖，可至畫面拖曳位置');
+    }
+
+    function updateStickerSize(qNum, idx, val) {
+      appConfig['q' + qNum].stickers[idx].size = Number(val);
+      if (runtime.currentScene === qNum) renderStickersForScene(qNum);
+    }
+
+    function removeStickerFromQ(qNum, idx) {
+      appConfig['q' + qNum].stickers.splice(idx, 1);
+      refreshAdminStickerPreviews(qNum);
+      if (runtime.currentScene === qNum) renderStickersForScene(qNum);
+    }
+
+    /**
+     * 圖片上傳處理（背景圖自動適度壓縮、GIF 保留原檔動態效果）
+     */
+    function triggerBgImageUpload(qNum) {
+      runtime.activeUploadTargetQ = qNum;
+      const input = document.getElementById('hidden-bg-uploader');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('hidden-bg-uploader').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const qNum = runtime.activeUploadTargetQ;
+
+      // 若是 GIF 保留原始 DataURL 以維持動態；靜態圖則適度壓縮避免 localStorage 爆滿
+      if (file.type === 'image/gif') {
+        const reader = new FileReader();
+        reader.onload = () => {
+          appConfig['q' + qNum].bgType = 'image';
+          appConfig['q' + qNum].bgImage = reader.result;
+          renderBgAndStickerControls(qNum);
+          if (runtime.currentScene === qNum) applySceneVisuals(qNum);
+          showToast('已套用動態背景');
+        };
+        reader.readAsDataURL(file);
+      } else {
+        compressImageFile(file, 1280, 0.82, (dataUrl) => {
+          appConfig['q' + qNum].bgType = 'image';
+          appConfig['q' + qNum].bgImage = dataUrl;
+          renderBgAndStickerControls(qNum);
+          if (runtime.currentScene === qNum) applySceneVisuals(qNum);
+          showToast('已上傳自訂背景圖片');
+        });
+      }
+    });
+
+    function triggerStickerUpload(qNum) {
+      runtime.activeUploadTargetQ = qNum;
+      const input = document.getElementById('hidden-sticker-uploader');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('hidden-sticker-uploader').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const qNum = runtime.activeUploadTargetQ;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        appConfig['q' + qNum].stickers.push({
+          id: 'stk-up-' + Date.now(),
+          src: reader.result,
+          x: 50,
+          y: 26,
+          size: 88
+        });
+        refreshAdminStickerPreviews(qNum);
+        if (runtime.currentScene === qNum) renderStickersForScene(qNum);
+        showToast('貼圖已加入！可點下方「拖曳調整貼圖」移動位置');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function compressImageFile(file, maxDim, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * 進入/離開「畫面上直接拖曳調整貼圖位置與大小」模式
+     */
+    function enterStickerPlacementMode() {
+      saveAdminSettings(false);
+      closeAdminPanel();
+      runtime.isStickerEditMode = true;
+      const doneBtn = document.getElementById('btn-finish-sticker-edit');
+      doneBtn.classList.remove('hidden');
+      doneBtn.classList.add('inline-flex');
+      renderStickersForScene(runtime.currentScene);
+      showToast('直接拖曳貼圖調整位置，拉動右下角可縮放大小');
+    }
+
+    function exitStickerPlacementMode() {
+      runtime.isStickerEditMode = false;
+      const doneBtn = document.getElementById('btn-finish-sticker-edit');
+      doneBtn.classList.add('hidden');
+      doneBtn.classList.remove('inline-flex');
+      persistConfig();
+      renderStickersForScene(runtime.currentScene);
+      showToast('貼圖位置已儲存');
+    }
+
+    function previewSpecificScene(qNum) {
+      saveAdminSettings(false);
+      closeAdminPanel();
+      if (qNum === 2) runtime.q2SubStage = 'ask';
+      goToScene(qNum);
+    }
+
+    function saveAdminSettings(closeAfter = true) {
+      appConfig.q1.title = document.getElementById('cfg-q1-title').value.trim() || '你愛我嗎?';
+      appConfig.q1.subtitle = document.getElementById('cfg-q1-subtitle').value.trim();
+      appConfig.q1.yesLabel = document.getElementById('cfg-q1-yes').value.trim() || '愛';
+      appConfig.q1.noLabel = document.getElementById('cfg-q1-no').value.trim() || '不愛';
+
+      appConfig.q2.title = document.getElementById('cfg-q2-title').value.trim() || '你相信我會變得更好嗎?';
+      appConfig.q2.subtitle = document.getElementById('cfg-q2-subtitle').value.trim();
+      appConfig.q2.cardsHeading = document.getElementById('cfg-q2-cards-heading').value.trim() || '我知道自己該改變的點';
+      appConfig.q2.yesLabel = document.getElementById('cfg-q2-yes').value.trim() || '是';
+      appConfig.q2.noLabel = document.getElementById('cfg-q2-no').value.trim() || '否';
+
+      if (persistConfig()) {
+        // 同步更新目前畫面文字與視覺
+        syncQ1Texts();
+        syncQ2Texts();
+        applySceneVisuals(runtime.currentScene);
+        if (runtime.currentScene === 2 && runtime.q2SubStage === 'cards') {
+          renderSwipeCards();
+        } else if (runtime.currentScene === 3) {
+          playEndingSequence();
+        }
+        if (closeAfter) {
+          closeAdminPanel();
+          showToast('設定已儲存並套用');
+        }
+      }
+    }
+
+    function exportConfigJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(appConfig, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', 'couple-interactive-config.json');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('已匯出設定檔');
+    }
+
+    function importConfigJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (imported.q1 && imported.q2 && imported.q3) {
+            appConfig = imported;
+            persistConfig();
+            populateAdminForm();
+            applySceneVisuals(runtime.currentScene);
+            showToast('已成功匯入設定');
+          } else {
+            showToast('設定檔格式不正確');
+          }
+        } catch (err) {
+          showToast('讀取 JSON 失敗');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetToDefaultConfig() {
+      appConfig = getDefaultConfig();
+      persistConfig();
+      populateAdminForm();
+      restartExperience();
+      showToast('已還原為預設簡約設定');
+    }
+
+    /**
+     * ============================================================================
+     * 8. 工具函式與初始化啟動
+     * ============================================================================
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const text = document.getElementById('toast-msg');
+      text.textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      goToScene(1);
+    });
+  </script>
+</body>
+</html>
