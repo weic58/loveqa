@@ -32,6 +32,7 @@
             'soft-pop': 'softPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1)',
             'fade-in-up': 'fadeInUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards',
             'float-slow': 'floatSlow 5s ease-in-out infinite',
+            'shake-x': 'shakeX 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) both',
           },
           keyframes: {
             softPop: {
@@ -46,6 +47,12 @@
             floatSlow: {
               '0%, 100%': { transform: 'translateY(0px)' },
               '50%': { transform: 'translateY(-6px)' },
+            },
+            shakeX: {
+              '10%, 90%': { transform: 'translateX(-3px)' },
+              '20%, 80%': { transform: 'translateX(5px)' },
+              '30%, 50%, 70%': { transform: 'translateX(-7px)' },
+              '40%, 60%': { transform: 'translateX(7px)' },
             }
           }
         }
@@ -162,12 +169,14 @@
 
   <!-- ==================== 頂部極簡導覽列 ==================== -->
   <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-6 pointer-events-none">
-    <!-- 左側題目進度極簡指示點 -->
-    <div class="flex items-center gap-2 pointer-events-auto bg-white/70 backdrop-blur-md px-3.5 py-2 rounded-full border border-stone-200/70 shadow-sm">
+    <!-- 左側題目進度極簡指示點（解鎖頁隱藏，進入第 1~3 題後顯示） -->
+    <div id="header-progress-pill" class="hidden items-center gap-2 pointer-events-auto bg-white/70 backdrop-blur-md px-3.5 py-2 rounded-full border border-stone-200/70 shadow-sm">
       <span id="dot-step-1" class="w-2 h-2 rounded-full bg-stone-800 transition-all duration-300"></span>
       <span id="dot-step-2" class="w-2 h-2 rounded-full bg-stone-300 transition-all duration-300"></span>
       <span id="dot-step-3" class="w-2 h-2 rounded-full bg-stone-300 transition-all duration-300"></span>
     </div>
+    <!-- 佔位元素讓右側按鈕在解鎖頁也靠右對齊 -->
+    <div id="header-left-spacer" class="w-2 h-2"></div>
 
     <!-- 右側功能按鈕（編輯模式完成鈕 + 後台鎖頭鈕） -->
     <div class="flex items-center gap-2.5 pointer-events-auto">
@@ -195,28 +204,67 @@
   <!-- ==================== 主舞台：一次只顯示一題 ==================== -->
   <main class="relative z-20 w-full h-full flex flex-col items-center justify-center px-6">
 
-    <!-- 【第一題：封面 — 你愛我嗎?】 -->
-    <section id="scene-1" class="w-full max-w-md flex flex-col items-center text-center transition-all duration-500">
-      <!-- 手繪簡約雙心線條插畫 -->
-      <div class="mb-6 text-blushDark animate-float-slow">
+    <!-- 【第零階段：首頁專屬密碼解鎖畫面 (預設密碼: 0508)】 -->
+    <section id="scene-0" class="w-full max-w-xs sm:max-w-sm flex flex-col items-center text-center transition-all duration-500">
+      <!-- 手繪簡約愛心鎖頭線條插畫 -->
+      <div class="mb-6 text-stone-700 animate-float-slow">
         <svg class="w-14 h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M26 46C26 46 10 35.5 10 23.5C10 18.2 14.2 14 19.5 14C22.8 14 25.7 15.7 27.3 18.3C28.9 15.7 31.8 14 35.1 14C40.4 14 44.6 18.2 44.6 23.5C44.6 25.4 44.1 27.2 43.2 28.8" />
-          <path d="M39 51C39 51 27 43.2 27 34.4C27 30.5 30.1 27.4 34 27.4C36.4 27.4 38.5 28.6 39.7 30.5C40.9 28.6 43 27.4 45.4 27.4C49.3 27.4 52.4 30.5 52.4 34.4C52.4 43.2 39 51 39 51Z" fill="rgba(232,155,147,0.16)" />
+          <rect x="15" y="29" width="34" height="24" rx="7" fill="rgba(255,255,255,0.65)" />
+          <path d="M22 29V21C22 15.477 26.477 11 32 11C37.523 11 42 15.477 42 21V29" />
+          <path d="M32 45.2C32 45.2 26.5 41.6 26.5 38.1C26.5 36.4 27.8 35.1 29.5 35.1C30.6 35.1 31.5 35.7 32 36.6C32.5 35.7 33.4 35.1 34.5 35.1C36.2 35.1 37.5 36.4 37.5 38.1C37.5 41.6 32 45.2 32 45.2Z" fill="rgba(232,155,147,0.32)" stroke="#D67D74" stroke-width="1.5" />
         </svg>
       </div>
 
-      <h1 id="q1-title-text" class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-stone-800 mb-3">
+      <h1 id="q0-title-text" class="font-serif text-2xl sm:text-3xl font-semibold tracking-wide text-stone-800 mb-2">
+        輸入專屬密碼
+      </h1>
+      <p id="q0-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-8 min-h-[1.25rem]">
+        解鎖給你的悄悄話
+      </p>
+
+      <form id="entry-lock-form" onsubmit="handleEntryUnlock(event)" class="w-full flex flex-col items-center gap-4">
+        <div id="entry-input-box" class="w-full relative">
+          <input id="entry-pass-input" type="password" inputmode="numeric" maxlength="12" autocomplete="off"
+            placeholder="••••"
+            class="w-full py-3.5 px-5 rounded-2xl bg-white/85 backdrop-blur-md border border-stone-200/90 text-center text-xl tracking-[0.45em] font-medium text-stone-800 placeholder:text-stone-300 placeholder:tracking-[0.35em] shadow-sm focus:outline-none focus:border-stone-500 transition" />
+        </div>
+
+        <p id="entry-error-hint" class="text-xs text-blushDark tracking-wider min-h-[1.1rem] opacity-0 transition-opacity duration-200">
+          密碼不對喔，再想一下
+        </p>
+
+        <button type="submit"
+          class="w-full py-3.5 rounded-full bg-stone-800 text-white font-medium text-sm sm:text-base tracking-widest shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-blush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="3" ry="3"></rect>
+            <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+          </svg>
+          <span id="q0-btn-label">開啟</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- 【第一題：封面 — 你愛我嗎?】 -->
+    <section id="scene-1" class="hidden w-full max-w-md flex-col items-center text-center transition-all duration-500">
+      <!-- 手繪簡約愛心線條插畫 -->
+      <div class="mb-6 text-stone-700 animate-float-slow">
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 52.5C32 52.5 11 39.2 11 23.8C11 16.5 16.7 11 23.8 11C27.9 11 31.6 13.1 32 16.4C32.4 13.1 36.1 11 40.2 11C47.3 11 53 16.5 53 23.8C53 39.2 32 52.5 32 52.5Z" fill="rgba(232,155,147,0.18)" />
+        </svg>
+      </div>
+
+      <h1 id="q1-title-text" class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
         你愛我嗎?
       </h1>
-      <p id="q1-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-10 min-h-[1.25rem]">
+      <p id="q1-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-12 min-h-[1.25rem]">
         請誠實回答這個問題
       </p>
 
-      <!-- 按鈕區：「愛」會隨點擊「不愛」等比例變大 -->
-      <div id="q1-buttons-wrap" class="flex flex-wrap items-center justify-center gap-4 sm:gap-5 w-full min-h-[110px]">
+      <!-- 按鈕區：「愛」會隨「不愛」被點擊次數放大 -->
+      <div class="relative flex flex-wrap items-center justify-center gap-6 min-h-[96px] w-full">
         <button id="btn-q1-yes" onclick="handleQ1Yes()"
-          style="transform: scale(1);"
-          class="px-8 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:opacity-90 transition-all duration-300 flex items-center gap-2 z-20">
+          style="transform: scale(1); transform-origin: center center;"
+          class="px-9 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-300 flex items-center gap-2 z-20">
           <svg class="w-4 h-4 text-blush" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
@@ -224,19 +272,19 @@
         </button>
 
         <button id="btn-q1-no" onclick="handleQ1No()"
-          class="px-7 py-3.5 rounded-full bg-white/90 text-stone-600 border border-stone-300/90 font-normal text-base tracking-wider shadow-sm hover:bg-stone-100 active:scale-95 transition-all duration-200 z-10">
+          class="px-7 py-3.5 rounded-full bg-white/85 text-stone-500 border border-stone-200/90 font-normal text-sm tracking-wider shadow-xs hover:bg-stone-100 active:scale-95 transition-all duration-200 z-10">
           <span id="q1-no-label">不愛</span>
         </button>
       </div>
     </section>
 
     <!-- 【第二題：階段 A — 你相信我會變得更好嗎?】 -->
-    <section id="scene-2-ask" class="hidden w-full max-w-md flex-col items-center text-center">
-      <!-- 手繪新芽成長線條插畫 -->
-      <div class="mb-6 text-sage animate-float-slow">
-        <svg class="w-14 h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M32 50V28" />
-          <path d="M32 34C22 34 16 27 16 18C25 18 32 24 32 34Z" fill="rgba(143,168,155,0.16)" />
+    <section id="scene-2-ask" class="hidden w-full max-w-md flex-col items-center text-center transition-all duration-500">
+      <!-- 手繪簡約嫩芽線條插畫 -->
+      <div class="mb-6 text-stone-700 animate-float-slow">
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 50V26" />
+          <path d="M32 32C22 32 16 25 16 16C25 16 32 22 32 32Z" fill="rgba(143,168,155,0.22)" />
           <path d="M32 28C42 28 48 21 48 12C39 12 32 18 32 28Z" fill="rgba(143,168,155,0.16)" />
           <path d="M22 50H42" />
         </svg>
@@ -422,8 +470,12 @@
 
       <!-- 題目切換分頁籤 -->
       <div class="px-5 pt-3 border-b border-stone-100 flex items-center gap-2 overflow-x-auto bg-white">
+        <button onclick="switchAdminTab(0)" id="admin-tab-0"
+          class="px-4 py-2.5 text-xs font-semibold border-b-2 border-stone-800 text-stone-900 whitespace-nowrap transition">
+          首頁密碼鎖
+        </button>
         <button onclick="switchAdminTab(1)" id="admin-tab-1"
-          class="px-4 py-2.5 text-xs font-medium border-b-2 border-stone-800 text-stone-900 whitespace-nowrap transition">
+          class="px-4 py-2.5 text-xs font-medium border-b-2 border-transparent text-stone-400 hover:text-stone-700 whitespace-nowrap transition">
           第一題：封面問答
         </button>
         <button onclick="switchAdminTab(2)" id="admin-tab-2"
@@ -443,10 +495,42 @@
       <!-- 後台內容滾動區 -->
       <div class="flex-1 overflow-y-auto p-5 space-y-6 custom-scroll">
 
-        <!-- ===== 分頁 1：第一題設定 ===== -->
-        <div id="admin-pane-1" class="space-y-5">
+        <!-- ===== 分頁 0：首頁密碼鎖設定 ===== -->
+        <div id="admin-pane-0" class="space-y-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-stone-700">文字內容設定</span>
+            <span class="text-xs font-semibold text-stone-700">首頁進入密碼與文案設定</span>
+            <button onclick="previewSpecificScene(0)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
+              <span>切換前台至密碼頁</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">進入密碼（預設 0508）</label>
+              <input id="cfg-q0-password" type="text" placeholder="0508" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm font-medium tracking-wider" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">解鎖按鈕文字</label>
+              <input id="cfg-q0-btn" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">鎖定畫面標題</label>
+              <input id="cfg-q0-title" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs text-stone-500 mb-1">副標題提示</label>
+              <input id="cfg-q0-subtitle" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
+            </div>
+          </div>
+
+          <div id="admin-bg-sticker-0"></div>
+        </div>
+
+        <!-- ===== 分頁 1：第一題設定 ===== -->
+        <div id="admin-pane-1" class="hidden space-y-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-stone-700">第一題文字設定</span>
             <button onclick="previewSpecificScene(1)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
               <span>切換前台至此題</span>
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -463,7 +547,7 @@
               <input id="cfg-q1-subtitle" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
             </div>
             <div>
-              <label class="block text-xs text-stone-500 mb-1">肯定按鈕文字</label>
+              <label class="block text-xs text-stone-500 mb-1">正面按鈕文字</label>
               <input id="cfg-q1-yes" type="text" class="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-sm" />
             </div>
             <div>
@@ -472,14 +556,13 @@
             </div>
           </div>
 
-          <!-- 共用區塊產生器：第一題背景與貼圖 -->
           <div id="admin-bg-sticker-1"></div>
         </div>
 
         <!-- ===== 分頁 2：第二題設定 ===== -->
         <div id="admin-pane-2" class="hidden space-y-5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-stone-700">問答與逃跑按鈕設定</span>
+            <span class="text-xs font-semibold text-stone-700">第二題文字與反思卡片設定</span>
             <button onclick="previewSpecificScene(2)" class="text-xs text-blushDark hover:underline flex items-center gap-1">
               <span>切換前台至此題</span>
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
@@ -646,6 +729,24 @@
     // 預設完整設定
     function getDefaultConfig() {
       return {
+        q0: {
+          password: '0508',
+          title: '輸入專屬密碼',
+          subtitle: '解鎖給你的悄悄話',
+          btnLabel: '開啟',
+          bgType: 'preset',
+          bgPreset: 'bg-preset-cream',
+          bgImage: '',
+          stickers: [
+            {
+              id: 'stk-init-0',
+              src: BUILTIN_STICKERS[4].src,
+              x: 75,
+              y: 25,
+              size: 64
+            }
+          ]
+        },
         q1: {
           title: '你愛我嗎?',
           subtitle: '請誠實回答這個問題',
@@ -718,14 +819,14 @@
 
     // 互動執行期狀態
     const runtime = {
-      currentScene: 1, // 1: 第一題, 2: 第二題(問答或卡片), 3: 第三題
+      currentScene: 0, // 0: 首頁密碼鎖, 1: 第一題, 2: 第二題(問答或卡片), 3: 第三題
       q2SubStage: 'ask', // 'ask' | 'cards'
       q1NoCount: 0,
       q2NoCount: 0,
       cardIndex: 0,
       swipeResults: [],
       isStickerEditMode: false,
-      activeUploadTargetQ: 1,
+      activeUploadTargetQ: 0,
       q3Timers: []
     };
 
@@ -736,6 +837,7 @@
         const parsed = JSON.parse(raw);
         const def = getDefaultConfig();
         return {
+          q0: { ...def.q0, ...(parsed.q0 || {}) },
           q1: { ...def.q1, ...(parsed.q1 || {}) },
           q2: { ...def.q2, ...(parsed.q2 || {}) },
           q3: { ...def.q3, ...(parsed.q3 || {}) }
@@ -779,17 +881,28 @@
         overlayEl.classList.add('hidden');
       }
 
-      // 更新頂部進度點
-      [1, 2, 3].forEach(idx => {
-        const dot = document.getElementById(`dot-step-${idx}`);
-        if (idx === sceneNum) {
-          dot.className = 'w-5 h-2 rounded-full bg-stone-800 transition-all duration-300';
-        } else if (idx < sceneNum) {
-          dot.className = 'w-2 h-2 rounded-full bg-blushDark transition-all duration-300';
-        } else {
-          dot.className = 'w-2 h-2 rounded-full bg-stone-300 transition-all duration-300';
-        }
-      });
+      // 更新頂部進度點（第 0 關密碼鎖定畫面時隱藏進度點，進入第 1~3 題才顯示）
+      const progressPill = document.getElementById('header-progress-pill');
+      const leftSpacer = document.getElementById('header-left-spacer');
+      if (sceneNum === 0) {
+        progressPill.classList.add('hidden');
+        progressPill.classList.remove('flex');
+        leftSpacer.classList.remove('hidden');
+      } else {
+        progressPill.classList.remove('hidden');
+        progressPill.classList.add('flex');
+        leftSpacer.classList.add('hidden');
+        [1, 2, 3].forEach(idx => {
+          const dot = document.getElementById(`dot-step-${idx}`);
+          if (idx === sceneNum) {
+            dot.className = 'w-5 h-2 rounded-full bg-stone-800 transition-all duration-300';
+          } else if (idx < sceneNum) {
+            dot.className = 'w-2 h-2 rounded-full bg-blushDark transition-all duration-300';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-stone-300 transition-all duration-300';
+          }
+        });
+      }
 
       // 渲染該題的貼圖（PNG / GIF / 內建 SVG）
       renderStickersForScene(sceneNum);
@@ -910,6 +1023,8 @@
       runtime.currentScene = sceneNum;
 
       // 隱藏所有場景
+      document.getElementById('scene-0').classList.add('hidden');
+      document.getElementById('scene-0').classList.remove('flex');
       document.getElementById('scene-1').classList.add('hidden');
       document.getElementById('scene-1').classList.remove('flex');
       document.getElementById('scene-2-ask').classList.add('hidden');
@@ -928,7 +1043,12 @@
 
       applySceneVisuals(sceneNum);
 
-      if (sceneNum === 1) {
+      if (sceneNum === 0) {
+        const s0 = document.getElementById('scene-0');
+        s0.classList.remove('hidden');
+        s0.classList.add('flex');
+        syncQ0Texts();
+      } else if (sceneNum === 1) {
         const s1 = document.getElementById('scene-1');
         s1.classList.remove('hidden');
         s1.classList.add('flex');
@@ -950,6 +1070,43 @@
         s3.classList.remove('hidden');
         s3.classList.add('flex');
         playEndingSequence();
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2.5 第零階段：首頁密碼鎖驗證邏輯 (預設 0508)
+     * ============================================================================
+     */
+    function syncQ0Texts() {
+      document.getElementById('q0-title-text').textContent = appConfig.q0.title;
+      document.getElementById('q0-subtitle-text').textContent = appConfig.q0.subtitle;
+      document.getElementById('q0-btn-label').textContent = appConfig.q0.btnLabel;
+    }
+
+    function handleEntryUnlock(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById('entry-pass-input');
+      const boxEl = document.getElementById('entry-input-box');
+      const hintEl = document.getElementById('entry-error-hint');
+      const entered = inputEl.value.trim();
+      const expected = String(appConfig.q0.password || '0508').trim();
+
+      if (entered === expected) {
+        hintEl.classList.add('opacity-0');
+        inputEl.blur();
+        spawnHeartExplosion(window.innerWidth / 2, window.innerHeight / 2, 24);
+        setTimeout(() => {
+          inputEl.value = '';
+          goToScene(1);
+        }, 260);
+      } else {
+        hintEl.classList.remove('opacity-0');
+        boxEl.classList.remove('animate-shake-x');
+        void boxEl.offsetWidth; // 觸發重繪以重複播放晃動動畫
+        boxEl.classList.add('animate-shake-x');
+        inputEl.value = '';
+        inputEl.focus();
       }
     }
 
@@ -1477,7 +1634,7 @@
     }
 
     function switchAdminTab(tabNum) {
-      [1, 2, 3, 4].forEach(i => {
+      [0, 1, 2, 3, 4].forEach(i => {
         const tab = document.getElementById(`admin-tab-${i}`);
         const pane = document.getElementById(`admin-pane-${i}`);
         if (i === tabNum) {
@@ -1491,6 +1648,12 @@
     }
 
     function populateAdminForm() {
+      // 第零階段：首頁密碼鎖欄位
+      document.getElementById('cfg-q0-password').value = appConfig.q0.password;
+      document.getElementById('cfg-q0-title').value = appConfig.q0.title;
+      document.getElementById('cfg-q0-subtitle').value = appConfig.q0.subtitle;
+      document.getElementById('cfg-q0-btn').value = appConfig.q0.btnLabel;
+
       // 第一題欄位
       document.getElementById('cfg-q1-title').value = appConfig.q1.title;
       document.getElementById('cfg-q1-subtitle').value = appConfig.q1.subtitle;
@@ -1508,8 +1671,8 @@
       // 第三題欄位
       renderAdminEndingLines();
 
-      // 渲染每一題的背景與貼圖控制器
-      [1, 2, 3].forEach(qNum => renderBgAndStickerControls(qNum));
+      // 渲染每一題的背景與貼圖控制器（含第 0 頁密碼鎖）
+      [0, 1, 2, 3].forEach(qNum => renderBgAndStickerControls(qNum));
     }
 
     function renderAdminCardsList() {
@@ -1612,7 +1775,7 @@
       container.innerHTML = `
         <div class="pt-4 border-t border-stone-100 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-stone-700">第 ${qNum} 題背景樣式（簡約預設或自訂圖片）</span>
+            <span class="text-xs font-semibold text-stone-700">${qNum === 0 ? '首頁密碼鎖' : `第 ${qNum} 題`}背景樣式（簡約預設或自訂圖片）</span>
             <button type="button" onclick="triggerBgImageUpload(${qNum})"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 text-xs text-stone-700 font-medium transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
@@ -1637,7 +1800,7 @@
 
         <div class="pt-4 border-t border-stone-100 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-stone-700">第 ${qNum} 題可愛貼圖（支援 PNG / GIF 上傳）</span>
+            <span class="text-xs font-semibold text-stone-700">${qNum === 0 ? '首頁密碼鎖' : `第 ${qNum} 題`}可愛貼圖（支援 PNG / GIF 上傳）</span>
             <button type="button" onclick="triggerStickerUpload(${qNum})"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blush/25 hover:bg-blush/40 text-xs text-blushDark font-semibold transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -1846,6 +2009,11 @@
     }
 
     function saveAdminSettings(closeAfter = true) {
+      appConfig.q0.password = document.getElementById('cfg-q0-password').value.trim() || '0508';
+      appConfig.q0.title = document.getElementById('cfg-q0-title').value.trim() || '輸入專屬密碼';
+      appConfig.q0.subtitle = document.getElementById('cfg-q0-subtitle').value.trim();
+      appConfig.q0.btnLabel = document.getElementById('cfg-q0-btn').value.trim() || '開啟';
+
       appConfig.q1.title = document.getElementById('cfg-q1-title').value.trim() || '你愛我嗎?';
       appConfig.q1.subtitle = document.getElementById('cfg-q1-subtitle').value.trim();
       appConfig.q1.yesLabel = document.getElementById('cfg-q1-yes').value.trim() || '愛';
@@ -1859,6 +2027,7 @@
 
       if (persistConfig()) {
         // 同步更新目前畫面文字與視覺
+        syncQ0Texts();
         syncQ1Texts();
         syncQ2Texts();
         applySceneVisuals(runtime.currentScene);
@@ -1949,7 +2118,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      goToScene(1);
+      goToScene(0);
     });
   </script>
 </body>
