@@ -205,37 +205,36 @@
   <main class="relative z-20 w-full h-full flex flex-col items-center justify-center px-6">
 
     <!-- 【第零階段：首頁專屬密碼解鎖畫面 (預設密碼: 0508)】 -->
-    <section id="scene-0" class="w-full max-w-xs sm:max-w-sm flex flex-col items-center text-center transition-all duration-500">
+    <section id="scene-0" class="w-full max-w-sm sm:max-w-md flex flex-col items-center text-center transition-all duration-500">
       <!-- 手繪簡約愛心鎖頭線條插畫 -->
-      <div class="mb-6 text-stone-700 animate-float-slow">
-        <svg class="w-14 h-14 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="mb-7 text-stone-700 animate-float-slow">
+        <svg class="w-16 h-16 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <rect x="15" y="29" width="34" height="24" rx="7" fill="rgba(255,255,255,0.65)" />
           <path d="M22 29V21C22 15.477 26.477 11 32 11C37.523 11 42 15.477 42 21V29" />
           <path d="M32 45.2C32 45.2 26.5 41.6 26.5 38.1C26.5 36.4 27.8 35.1 29.5 35.1C30.6 35.1 31.5 35.7 32 36.6C32.5 35.7 33.4 35.1 34.5 35.1C36.2 35.1 37.5 36.4 37.5 38.1C37.5 41.6 32 45.2 32 45.2Z" fill="rgba(232,155,147,0.32)" stroke="#D67D74" stroke-width="1.5" />
         </svg>
       </div>
 
-      <h1 id="q0-title-text" class="font-serif text-2xl sm:text-3xl font-semibold tracking-wide text-stone-800 mb-2">
+      <h1 id="q0-title-text" class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-stone-800 mb-3">
         輸入專屬密碼
       </h1>
-      <p id="q0-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-8 min-h-[1.25rem]">
-        解鎖給你的悄悄話
+      <p id="q0-subtitle-text" class="hidden text-sm sm:text-base text-stone-500 tracking-widest mb-8">
       </p>
 
-      <form id="entry-lock-form" onsubmit="handleEntryUnlock(event)" class="w-full flex flex-col items-center gap-4">
+      <form id="entry-lock-form" onsubmit="handleEntryUnlock(event)" class="w-full flex flex-col items-center gap-4 mt-5">
         <div id="entry-input-box" class="w-full relative">
           <input id="entry-pass-input" type="password" inputmode="numeric" maxlength="12" autocomplete="off"
             placeholder="••••"
-            class="w-full py-3.5 px-5 rounded-2xl bg-white/85 backdrop-blur-md border border-stone-200/90 text-center text-xl tracking-[0.45em] font-medium text-stone-800 placeholder:text-stone-300 placeholder:tracking-[0.35em] shadow-sm focus:outline-none focus:border-stone-500 transition" />
+            class="w-full py-4 px-6 rounded-2xl bg-white/85 backdrop-blur-md border border-stone-200/90 text-center text-2xl tracking-[0.45em] font-medium text-stone-800 placeholder:text-stone-300 placeholder:tracking-[0.35em] shadow-sm focus:outline-none focus:border-stone-500 transition" />
         </div>
 
-        <p id="entry-error-hint" class="text-xs text-blushDark tracking-wider min-h-[1.1rem] opacity-0 transition-opacity duration-200">
+        <p id="entry-error-hint" class="text-sm text-blushDark tracking-wider min-h-[1.25rem] opacity-0 transition-opacity duration-200">
           密碼不對喔，再想一下
         </p>
 
         <button type="submit"
-          class="w-full py-3.5 rounded-full bg-stone-800 text-white font-medium text-sm sm:text-base tracking-widest shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2">
-          <svg class="w-4 h-4 text-blush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          class="w-full py-4 rounded-full bg-stone-800 text-white font-medium text-lg sm:text-xl tracking-widest shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center justify-center gap-2.5">
+          <svg class="w-5 h-5 text-blush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="11" width="18" height="11" rx="3" ry="3"></rect>
             <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
           </svg>
@@ -247,32 +246,31 @@
     <!-- 【第一題：封面 — 你愛我嗎?】 -->
     <section id="scene-1" class="hidden w-full max-w-md flex-col items-center text-center transition-all duration-500">
       <!-- 手繪簡約愛心線條插畫 -->
-      <div class="mb-6 text-stone-700 animate-float-slow">
-        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="mb-7 text-stone-700 animate-float-slow">
+        <svg class="w-16 h-16 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M32 52.5C32 52.5 11 39.2 11 23.8C11 16.5 16.7 11 23.8 11C27.9 11 31.6 13.1 32 16.4C32.4 13.1 36.1 11 40.2 11C47.3 11 53 16.5 53 23.8C53 39.2 32 52.5 32 52.5Z" fill="rgba(232,155,147,0.18)" />
         </svg>
       </div>
 
-      <h1 id="q1-title-text" class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
+      <h1 id="q1-title-text" class="font-serif text-4xl sm:text-5xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
         你愛我嗎?
       </h1>
-      <p id="q1-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-12 min-h-[1.25rem]">
-        請誠實回答這個問題
+      <p id="q1-subtitle-text" class="hidden text-sm sm:text-base text-stone-500 tracking-widest mb-10">
       </p>
 
       <!-- 按鈕區：「愛」會隨「不愛」被點擊次數放大 -->
-      <div class="relative flex flex-wrap items-center justify-center gap-6 min-h-[96px] w-full">
+      <div class="relative flex flex-wrap items-center justify-center gap-7 min-h-[112px] w-full mt-8">
         <button id="btn-q1-yes" onclick="handleQ1Yes()"
           style="transform: scale(1); transform-origin: center center;"
-          class="px-9 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-300 flex items-center gap-2 z-20">
-          <svg class="w-4 h-4 text-blush" viewBox="0 0 24 24" fill="currentColor">
+          class="px-11 py-4 rounded-full bg-stone-800 text-white font-medium text-xl sm:text-2xl tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-300 flex items-center gap-2.5 z-20">
+          <svg class="w-5 h-5 text-blush" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
           </svg>
           <span id="q1-yes-label">愛</span>
         </button>
 
         <button id="btn-q1-no" onclick="handleQ1No()"
-          class="px-7 py-3.5 rounded-full bg-white/85 text-stone-500 border border-stone-200/90 font-normal text-sm tracking-wider shadow-xs hover:bg-stone-100 active:scale-95 transition-all duration-200 z-10">
+          class="px-9 py-4 rounded-full bg-white/85 text-stone-500 border border-stone-200/90 font-normal text-lg sm:text-xl tracking-wider shadow-xs hover:bg-stone-100 active:scale-95 transition-all duration-200 z-10">
           <span id="q1-no-label">不愛</span>
         </button>
       </div>
@@ -281,8 +279,8 @@
     <!-- 【第二題：階段 A — 你相信我會變得更好嗎?】 -->
     <section id="scene-2-ask" class="hidden w-full max-w-md flex-col items-center text-center transition-all duration-500">
       <!-- 手繪簡約嫩芽線條插畫 -->
-      <div class="mb-6 text-stone-700 animate-float-slow">
-        <svg class="w-12 h-12 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <div class="mb-7 text-stone-700 animate-float-slow">
+        <svg class="w-16 h-16 mx-auto" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M32 50V26" />
           <path d="M32 32C22 32 16 25 16 16C25 16 32 22 32 32Z" fill="rgba(143,168,155,0.22)" />
           <path d="M32 28C42 28 48 21 48 12C39 12 32 18 32 28Z" fill="rgba(143,168,155,0.16)" />
@@ -290,27 +288,26 @@
         </svg>
       </div>
 
-      <h2 id="q2-title-text" class="font-serif text-2xl sm:text-4xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
+      <h2 id="q2-title-text" class="font-serif text-3xl sm:text-5xl font-semibold tracking-wide text-stone-800 leading-snug mb-3">
         你相信我會變得更好嗎?
       </h2>
-      <p id="q2-subtitle-text" class="text-xs sm:text-sm text-stone-500 tracking-widest mb-12 min-h-[1.25rem]">
-        給我一個證明自己的機會
+      <p id="q2-subtitle-text" class="hidden text-sm sm:text-base text-stone-500 tracking-widest mb-10">
       </p>
 
-      <div class="flex items-center justify-center gap-6">
+      <div class="flex items-center justify-center gap-7 mt-8">
         <button id="btn-q2-yes" onclick="handleQ2Yes(event)"
-          class="px-9 py-3.5 rounded-full bg-stone-800 text-white font-medium text-base tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center gap-2">
-          <svg class="w-4 h-4 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          class="px-11 py-4 rounded-full bg-stone-800 text-white font-medium text-xl sm:text-2xl tracking-wider shadow-md hover:bg-stone-700 active:scale-95 transition-all duration-200 flex items-center gap-2.5">
+          <svg class="w-5 h-5 text-sage" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="20 6 9 17 4 12"></polyline>
           </svg>
           <span id="q2-yes-label">是</span>
         </button>
 
         <!-- 佔位佔格（當否按鈕變成 fixed 亂跑時保持「是」的位置穩定） -->
-        <div id="q2-no-placeholder" class="hidden w-[92px] h-[52px]"></div>
+        <div id="q2-no-placeholder" class="hidden w-[112px] h-[64px]"></div>
 
         <button id="btn-q2-no" onclick="handleQ2No()"
-          class="px-8 py-3.5 rounded-full bg-white/90 text-stone-600 border border-stone-300/90 font-normal text-base tracking-wider shadow-sm hover:bg-stone-100 active:scale-95 z-30">
+          class="px-10 py-4 rounded-full bg-white/90 text-stone-600 border border-stone-300/90 font-normal text-xl sm:text-2xl tracking-wider shadow-sm hover:bg-stone-100 active:scale-95 z-30">
           <span id="q2-no-label">否</span>
         </button>
       </div>
@@ -319,39 +316,39 @@
     <!-- 【第二題：階段 B — 爆炸後列出「我知道自己該改變的點」左右滑動卡片】 -->
     <section id="scene-2-cards" class="hidden w-full max-w-sm sm:max-w-md flex-col items-center">
       <div class="text-center mb-5">
-        <span class="inline-block text-[11px] uppercase tracking-[0.2em] text-stone-400 mb-1">SELF REFLECTION</span>
-        <h3 id="q2-cards-heading" class="font-serif text-xl sm:text-2xl font-semibold text-stone-800">
+        <span class="inline-block text-xs uppercase tracking-[0.2em] text-stone-400 mb-1">SELF REFLECTION</span>
+        <h3 id="q2-cards-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-stone-800">
           我知道自己該改變的點
         </h3>
-        <p class="text-xs text-stone-500 mt-1.5 flex items-center justify-center gap-3">
+        <p class="text-sm text-stone-500 mt-2 flex items-center justify-center gap-3">
           <span class="inline-flex items-center gap-1 text-stone-500">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
             往左滑：說得錯
           </span>
           <span class="text-stone-300">|</span>
           <span class="inline-flex items-center gap-1 text-blushDark font-medium">
             往右滑：說得對
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
           </span>
         </p>
       </div>
 
       <!-- 卡片堆疊容器 -->
-      <div id="card-stack" class="relative w-full h-[270px] sm:h-[300px] my-2 flex items-center justify-center">
+      <div id="card-stack" class="relative w-full h-[290px] sm:h-[320px] my-2 flex items-center justify-center">
         <!-- 卡片將由 JS 動態渲染 -->
       </div>
 
       <!-- 進度計數與底部快捷操作鈕（零 Emoji，純自繪 SVG） -->
-      <div class="mt-5 flex flex-col items-center gap-4 w-full">
-        <div id="card-progress-text" class="text-xs text-stone-400 tracking-widest font-medium">
-          1 / 5
+      <div class="mt-6 flex flex-col items-center gap-4 w-full">
+        <div id="card-progress-text" class="text-sm text-stone-400 tracking-widest font-medium">
+          1 / 6
         </div>
 
-        <div class="flex items-center justify-center gap-7">
+        <div class="flex items-center justify-center gap-8">
           <!-- 左滑快捷鈕：說得錯 -->
           <button onclick="triggerSwipeAction('left')" aria-label="說得錯"
-            class="w-14 h-14 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center text-stone-500 hover:text-stone-800 hover:border-stone-300 active:scale-90 transition">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            class="w-16 h-16 rounded-full bg-white border border-stone-200 shadow-sm flex items-center justify-center text-stone-500 hover:text-stone-800 hover:border-stone-300 active:scale-90 transition">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
@@ -359,8 +356,8 @@
 
           <!-- 右滑快捷鈕：說得對 -->
           <button onclick="triggerSwipeAction('right')" aria-label="說得對"
-            class="w-14 h-14 rounded-full bg-stone-800 shadow-md flex items-center justify-center text-blush hover:bg-stone-700 active:scale-90 transition">
-            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+            class="w-16 h-16 rounded-full bg-stone-800 shadow-md flex items-center justify-center text-blush hover:bg-stone-700 active:scale-90 transition">
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
             </svg>
           </button>
@@ -372,7 +369,7 @@
     <section id="scene-3" class="hidden w-full max-w-md flex-col items-center text-center px-4">
       <!-- 極簡信封/星芒線條裝飾 -->
       <div class="mb-7 text-stone-400">
-        <svg class="w-10 h-10 mx-auto" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <svg class="w-12 h-12 mx-auto" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M24 6L26.8 17.2L38 20L26.8 22.8L24 34L21.2 22.8L10 20L21.2 17.2L24 6Z" />
           <circle cx="37" cy="35" r="1.5" fill="currentColor" />
           <circle cx="12" cy="36" r="1" fill="currentColor" />
@@ -380,15 +377,15 @@
       </div>
 
       <!-- 逐句淡入容器 -->
-      <div id="q3-lines-container" class="flex flex-col items-center gap-4 sm:gap-5 w-full min-h-[240px] justify-center">
+      <div id="q3-lines-container" class="flex flex-col items-center gap-5 sm:gap-6 w-full min-h-[260px] justify-center">
         <!-- 由 JS 依序淡入產生 -->
       </div>
 
       <!-- 全部句子出現後的重新體驗按鈕 -->
       <div id="q3-footer-actions" class="mt-10 opacity-0 pointer-events-none transition-opacity duration-700">
         <button onclick="restartExperience()"
-          class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/80 hover:bg-white border border-stone-200/90 text-xs text-stone-500 hover:text-stone-800 tracking-wider shadow-sm transition active:scale-95">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-white/85 hover:bg-white border border-stone-200/90 text-sm sm:text-base text-stone-600 hover:text-stone-800 tracking-wider shadow-sm transition active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="1 4 1 10 7 10"></polyline>
             <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
           </svg>
@@ -684,7 +681,7 @@
      * 1. 預設資料結構與狀態管理
      * ============================================================================
      */
-    const STORAGE_KEY = 'couple_interactive_story_v1';
+    const STORAGE_KEY = 'couple_interactive_story_v2';
 
     // 內建手繪簡約可愛線條 SVG 貼圖庫（完全不使用現成 Emoji）
     const BUILTIN_STICKERS = [
@@ -732,7 +729,7 @@
         q0: {
           password: '0508',
           title: '輸入專屬密碼',
-          subtitle: '解鎖給你的悄悄話',
+          subtitle: '',
           btnLabel: '開啟',
           bgType: 'preset',
           bgPreset: 'bg-preset-cream',
@@ -749,7 +746,7 @@
         },
         q1: {
           title: '你愛我嗎?',
-          subtitle: '請誠實回答這個問題',
+          subtitle: '',
           yesLabel: '愛',
           noLabel: '不愛',
           bgType: 'preset', // 'preset' | 'image'
@@ -767,16 +764,17 @@
         },
         q2: {
           title: '你相信我會變得更好嗎?',
-          subtitle: '給我一個證明自己的機會',
+          subtitle: '',
           yesLabel: '是',
           noLabel: '否',
           cardsHeading: '我知道自己該改變的點',
           cards: [
-            '有時候太固執，沒有第一時間先傾聽你的感受',
-            '忙起來的時候容易忽略你的訊息與小情緒',
-            '偶爾脾氣急躁，講話語氣不夠溫柔體貼',
-            '有時候粗心大意，忘記我們說好的小約定',
-            '太常把你的包容與體貼當成理所當然'
+            '對於錯誤馬上承認，否則要有確切的證據反駁',
+            '隨時注意自己的儀容姿態',
+            '講出並接受自己真實的想法，有錯再討論',
+            '說話不要反覆不定',
+            '多多觀察環境跟閱讀對方情緒',
+            '一起做事情前要明確講出來'
           ],
           bgType: 'preset',
           bgPreset: 'bg-preset-minimal-dots',
@@ -1078,9 +1076,21 @@
      * 2.5 第零階段：首頁密碼鎖驗證邏輯 (預設 0508)
      * ============================================================================
      */
+    function setSubtitleText(elId, text) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const clean = (text || '').trim();
+      el.textContent = clean;
+      if (clean) {
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
     function syncQ0Texts() {
       document.getElementById('q0-title-text').textContent = appConfig.q0.title;
-      document.getElementById('q0-subtitle-text').textContent = appConfig.q0.subtitle;
+      setSubtitleText('q0-subtitle-text', appConfig.q0.subtitle);
       document.getElementById('q0-btn-label').textContent = appConfig.q0.btnLabel;
     }
 
@@ -1119,7 +1129,7 @@
      */
     function syncQ1Texts() {
       document.getElementById('q1-title-text').textContent = appConfig.q1.title;
-      document.getElementById('q1-subtitle-text').textContent = appConfig.q1.subtitle;
+      setSubtitleText('q1-subtitle-text', appConfig.q1.subtitle);
       document.getElementById('q1-yes-label').textContent = appConfig.q1.yesLabel;
       document.getElementById('q1-no-label').textContent = appConfig.q1.noLabel;
     }
@@ -1147,27 +1157,28 @@
       // 每次點擊「不愛」，「愛」按鈕等比例放大
       const yesBtn = document.getElementById('btn-q1-yes');
       const noBtn = document.getElementById('btn-q1-no');
-      const subEl = document.getElementById('q1-subtitle-text');
 
       const newScale = 1 + runtime.q1NoCount * 0.24;
       yesBtn.style.transform = `scale(${newScale})`;
 
-      // 微幅縮小「不愛」按鈕並更新溫柔提示語
+      // 微幅縮小「不愛」按鈕
       const noScale = Math.max(0.76, 1 - runtime.q1NoCount * 0.025);
       noBtn.style.transform = `scale(${noScale})`;
 
-      const hints = [
-        '再仔細想一下下喔',
-        '真的嗎？再給你一次機會',
-        '「愛」好像變得更明顯了',
-        '你看它已經這麼大了',
-        '手滑按錯了吧？',
-        '再點下去就要滿出來了',
-        '心裡其實是愛的對吧',
-        '快要遮住整個畫面囉',
-        '最後一次確認眼神！'
-      ];
-      subEl.textContent = hints[(runtime.q1NoCount - 1) % hints.length];
+      if ((appConfig.q1.subtitle || '').trim()) {
+        const hints = [
+          '再仔細想一下下喔',
+          '真的嗎？再給你一次機會',
+          '「愛」好像變得更明顯了',
+          '你看它已經這麼大了',
+          '手滑按錯了吧？',
+          '再點下去就要滿出來了',
+          '心裡其實是愛的對吧',
+          '快要遮住整個畫面囉',
+          '最後一次確認眼神！'
+        ];
+        setSubtitleText('q1-subtitle-text', hints[(runtime.q1NoCount - 1) % hints.length]);
+      }
     }
 
     /**
@@ -1179,7 +1190,7 @@
      */
     function syncQ2Texts() {
       document.getElementById('q2-title-text').textContent = appConfig.q2.title;
-      document.getElementById('q2-subtitle-text').textContent = appConfig.q2.subtitle;
+      setSubtitleText('q2-subtitle-text', appConfig.q2.subtitle);
       document.getElementById('q2-yes-label').textContent = appConfig.q2.yesLabel;
       document.getElementById('q2-no-label').textContent = appConfig.q2.noLabel;
       document.getElementById('q2-cards-heading').textContent = appConfig.q2.cardsHeading;
@@ -1207,7 +1218,6 @@
 
       const noBtn = document.getElementById('btn-q2-no');
       const placeholder = document.getElementById('q2-no-placeholder');
-      const subEl = document.getElementById('q2-subtitle-text');
 
       // 顯示佔位元素避免「是」按鈕位移
       placeholder.classList.remove('hidden');
@@ -1229,18 +1239,20 @@
       noBtn.style.top = `${randTop}px`;
       noBtn.style.transform = `rotate(${randRotate}deg)`;
 
-      const hints = [
-        '抓不到我，點「是」比較快喔',
-        '這個選項正在逃跑中',
-        '再給自己一次相信我的機會嘛',
-        '哎呀，又滑走了',
-        '我會用行動證明給你看',
-        '真的不按按看「是」嗎？',
-        '它跑得越來越快了',
-        '還差一點點就追到了',
-        '最後一次機會囉！'
-      ];
-      subEl.textContent = hints[(runtime.q2NoCount - 1) % hints.length];
+      if ((appConfig.q2.subtitle || '').trim()) {
+        const hints = [
+          '抓不到我，點「是」比較快喔',
+          '這個選項正在逃跑中',
+          '再給自己一次相信我的機會嘛',
+          '哎呀，又滑走了',
+          '我會用行動證明給你看',
+          '真的不按按看「是」嗎？',
+          '它跑得越來越快了',
+          '還差一點點就追到了',
+          '最後一次機會囉！'
+        ];
+        setSubtitleText('q2-subtitle-text', hints[(runtime.q2NoCount - 1) % hints.length]);
+      }
     }
 
     function handleQ2Yes(event) {
@@ -1322,7 +1334,7 @@
           </div>
 
           <div class="my-auto py-4 text-center">
-            <p class="font-serif text-xl sm:text-2xl text-stone-800 leading-relaxed font-normal">
+            <p class="font-serif text-2xl sm:text-3xl text-stone-800 leading-relaxed font-normal">
               「${escapeHtml(text)}」
             </p>
           </div>
@@ -1452,9 +1464,9 @@
 
         if (isLast) {
           // 最後一句署名（例如：愛你的Wei）採用溫柔突出排版
-          p.className = 'mt-4 pt-4 border-t border-stone-300/70 px-6 font-serif text-xl sm:text-2xl font-semibold text-blushDark tracking-widest opacity-0';
+          p.className = 'mt-5 pt-5 border-t border-stone-300/70 px-7 font-serif text-2xl sm:text-3xl font-semibold text-blushDark tracking-widest opacity-0';
         } else {
-          p.className = 'font-serif text-xl sm:text-2xl text-stone-800 tracking-wider leading-relaxed opacity-0';
+          p.className = 'font-serif text-2xl sm:text-3xl text-stone-800 tracking-wider leading-relaxed opacity-0';
         }
 
         p.textContent = lineText;
